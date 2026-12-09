@@ -483,8 +483,32 @@
                 </section>
 
                 <!-- 畫布比例設定 -->
-                <section class="bg-slate-900/80 border border-slate-800 rounded-xl p-3 space-y-2">
-                    <h2 id="ui-sec-canvas" class="text-xs font-bold uppercase tracking-wider text-slate-200">畫布比例 & 預設尺寸</h2>
+                <section class="bg-slate-900/80 border border-slate-800 rounded-xl p-3 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h2 id="ui-sec-canvas" class="text-xs font-bold uppercase tracking-wider text-slate-200">畫布比例 & 自訂尺寸</h2>
+                        <span id="val-canvas-ratio" class="text-[11px] font-mono text-sky-400 bg-slate-950 px-2 py-0.5 rounded border border-slate-800">2:3</span>
+                    </div>
+
+                    <!-- 自訂寬高輸入與快捷操作 -->
+                    <div class="grid grid-cols-12 gap-1.5 items-end text-[11px]">
+                        <div class="col-span-5">
+                            <label id="ui-canvas-w" class="block text-[10px] text-slate-400 mb-0.5">自訂寬度 (W)</label>
+                            <input id="canvas-width-input" type="number" min="256" max="4096" value="1080" class="w-full px-2 py-1 rounded bg-slate-800 border border-slate-700 focus:border-sky-500 text-white font-mono outline-none">
+                        </div>
+                        <div class="col-span-2 flex justify-center">
+                            <button id="btn-swap-aspect" type="button" title="橫直互換" class="w-full py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold cursor-pointer">⇄</button>
+                        </div>
+                        <div class="col-span-5">
+                            <label id="ui-canvas-h" class="block text-[10px] text-slate-400 mb-0.5">自訂高度 (H)</label>
+                            <input id="canvas-height-input" type="number" min="256" max="4096" value="1620" class="w-full px-2 py-1 rounded bg-slate-800 border border-slate-700 focus:border-sky-500 text-white font-mono outline-none">
+                        </div>
+                    </div>
+
+                    <button id="btn-match-layer-aspect" type="button" class="w-full py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-medium text-sky-300 transition cursor-pointer">
+                        <span id="ui-btn-match-layer">✨ 符合目前圖層原始比例</span>
+                    </button>
+
+                    <!-- 常用比例預設鈕 -->
                     <div class="grid grid-cols-4 gap-1.5 text-[11px]">
                         <button type="button" data-aspect="1080,1620" class="aspect-preset py-1.5 rounded bg-sky-600/30 border border-sky-500 text-sky-200 font-semibold cursor-pointer">2:3 海報</button>
                         <button type="button" data-aspect="1080,1920" class="aspect-preset py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 cursor-pointer">9:16 限動</button>
@@ -599,7 +623,11 @@
             mistDensity: '雲霧濃度',
             mistSpeed: '流動速度',
             mistHaze: '遠景大氣透視',
-            secCanvas: '畫布比例 & 預設尺寸',
+            secCanvas: '畫布比例 & 自訂尺寸',
+            canvasW: '自訂寬度 (W)',
+            canvasH: '自訂高度 (H)',
+            btnMatchLayer: '✨ 符合目前圖層原始比例',
+            toastMatchedLayer: '已將畫布調整為圖層比例：',
             secAmbient: '全局環境底光',
             ambientInt: '底光亮度',
             btnImport: '匯入 PNG',
@@ -653,7 +681,11 @@
             mistDensity: 'Mist Density',
             mistSpeed: 'Flow Speed',
             mistHaze: 'Depth Haze',
-            secCanvas: 'Canvas Aspect & Presets',
+            secCanvas: 'Canvas Ratio & Custom Size',
+            canvasW: 'Custom Width (W)',
+            canvasH: 'Custom Height (H)',
+            btnMatchLayer: '✨ Match Top Layer Aspect',
+            toastMatchedLayer: 'Canvas aspect matched to layer: ',
             secAmbient: 'Global Ambient Light',
             ambientInt: 'Ambient Intensity',
             btnImport: 'Import PNG',
@@ -1925,20 +1957,92 @@
         showToast(t('toastDemoLoaded'));
     });
 
+    // 計算最大公因數以顯示簡化比例標籤
+    function formatAspectLabel(w, h) {
+        const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));
+        const d = gcd(Math.round(w), Math.round(h));
+        const rw = Math.round(w / d);
+        const rh = Math.round(h / d);
+        if (rw <= 32 && rh <= 32) return `${rw}:${rh}`;
+        return `${(w / h).toFixed(2)} : 1`;
+    }
+
+    // 統一更新畫布比例與自訂尺寸
+    function setCanvasDimensions(rawW, rawH, syncInputs = true) {
+        const w = Math.min(4096, Math.max(256, Math.round(rawW) || 1080));
+        const h = Math.min(4096, Math.max(256, Math.round(rawH) || 1620));
+        AppState.canvasWidth = w;
+        AppState.canvasHeight = h;
+
+        if (syncInputs) {
+            document.getElementById('canvas-width-input').value = w;
+            document.getElementById('canvas-height-input').value = h;
+        }
+        document.getElementById('export-width').value = w;
+        document.getElementById('export-height').value = h;
+        document.getElementById('val-canvas-ratio').textContent = formatAspectLabel(w, h);
+
+        // 同步比對常用比例按鈕高亮狀態
+        const currentRatio = w / h;
+        document.querySelectorAll('.aspect-preset').forEach(btn => {
+            const [pw, ph] = btn.dataset.aspect.split(',').map(Number);
+            const isMatch = Math.abs(currentRatio - pw / ph) < 0.01;
+            btn.className = isMatch
+                ? 'aspect-preset py-1.5 rounded bg-sky-600/30 border border-sky-500 text-sky-200 font-semibold cursor-pointer'
+                : 'aspect-preset py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 cursor-pointer';
+        });
+
+        resizeViewport();
+    }
+
     // 畫布比例預設按鈕
     document.querySelectorAll('.aspect-preset').forEach(btn => {
         btn.addEventListener('click', () => {
-            document.querySelectorAll('.aspect-preset').forEach(b => {
-                b.className = 'aspect-preset py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 cursor-pointer';
-            });
-            btn.className = 'aspect-preset py-1.5 rounded bg-sky-600/30 border border-sky-500 text-sky-200 font-semibold cursor-pointer';
             const [w, h] = btn.dataset.aspect.split(',').map(Number);
-            AppState.canvasWidth = w;
-            AppState.canvasHeight = h;
-            document.getElementById('export-width').value = w;
-            document.getElementById('export-height').value = h;
-            resizeViewport();
+            setCanvasDimensions(w, h, true);
         });
+    });
+
+    // 自訂寬高即時輸入
+    const canvasWInput = document.getElementById('canvas-width-input');
+    const canvasHInput = document.getElementById('canvas-height-input');
+
+    canvasWInput.addEventListener('input', (e) => {
+        const val = parseInt(e.target.value, 10);
+        if (val >= 100) setCanvasDimensions(val, AppState.canvasHeight, false);
+    });
+    canvasWInput.addEventListener('change', (e) => {
+        setCanvasDimensions(parseInt(e.target.value, 10), AppState.canvasHeight, true);
+    });
+
+    canvasHInput.addEventListener('input', (e) => {
+        const val = parseInt(e.target.value, 10);
+        if (val >= 100) setCanvasDimensions(AppState.canvasWidth, val, false);
+    });
+    canvasHInput.addEventListener('change', (e) => {
+        setCanvasDimensions(AppState.canvasWidth, parseInt(e.target.value, 10), true);
+    });
+
+    // 橫直互換按鈕
+    document.getElementById('btn-swap-aspect').addEventListener('click', () => {
+        setCanvasDimensions(AppState.canvasHeight, AppState.canvasWidth, true);
+    });
+
+    // 一鍵符合目前最上層可見圖層的原始長寬比
+    document.getElementById('btn-match-layer-aspect').addEventListener('click', () => {
+        const targetLayer = [...AppState.layers].reverse().find(l => l.visible) || AppState.layers[AppState.layers.length - 1];
+        if (!targetLayer || !targetLayer.aspect) return;
+        const baseLongEdge = 1440;
+        let newW, newH;
+        if (targetLayer.aspect >= 1) {
+            newW = baseLongEdge;
+            newH = Math.round(baseLongEdge / targetLayer.aspect);
+        } else {
+            newH = baseLongEdge;
+            newW = Math.round(baseLongEdge * targetLayer.aspect);
+        }
+        setCanvasDimensions(newW, newH, true);
+        showToast(`${t('toastMatchedLayer')}${targetLayer.name} (${newW}×${newH})`);
     });
 
     // 手機分頁切換
@@ -1973,11 +2077,11 @@
         document.getElementById('ui-sec-layers-sub').textContent = t('secLayersSub');
         document.getElementById('ui-btn-add-layer').textContent = t('btnAddLayer');
         document.getElementById('ui-sec-mist').textContent = t('secMist');
-        document.getElementById('ui-mist-z').textContent = t('mistZ');
-        document.getElementById('ui-mist-density').textContent = t('mistDensity');
-        document.getElementById('ui-mist-speed').textContent = t('mistSpeed');
         document.getElementById('ui-mist-haze').textContent = t('mistHaze');
         document.getElementById('ui-sec-canvas').textContent = t('secCanvas');
+        document.getElementById('ui-canvas-w').textContent = t('canvasW');
+        document.getElementById('ui-canvas-h').textContent = t('canvasH');
+        document.getElementById('ui-btn-match-layer').textContent = t('btnMatchLayer');
         document.getElementById('ui-sec-ambient').textContent = t('secAmbient');
         document.getElementById('ui-ambient-int').textContent = t('ambientInt');
         document.getElementById('ui-modal-title').textContent = t('modalTitle');
@@ -2034,13 +2138,24 @@
     }
 
     document.getElementById('btn-open-export').addEventListener('click', () => {
+        document.getElementById('export-width').value = AppState.canvasWidth;
+        document.getElementById('export-height').value = AppState.canvasHeight;
         document.getElementById('export-modal').classList.add('open');
         renderHighResExport();
     });
+
     document.getElementById('btn-close-export').addEventListener('click', () => {
         document.getElementById('export-modal').classList.remove('open');
     });
-    document.getElementById('btn-render-export').addEventListener('click', renderHighResExport);
+
+    document.getElementById('btn-render-export').addEventListener('click', () => {
+        const expW = parseInt(document.getElementById('export-width').value, 10);
+        const expH = parseInt(document.getElementById('export-height').value, 10);
+        if (expW >= 256 && expH >= 256) {
+            setCanvasDimensions(expW, expH, true);
+        }
+        renderHighResExport();
+    });
 
     document.getElementById('btn-share-img').addEventListener('click', async () => {
         if (!AppState.lastExportBlob) return;
