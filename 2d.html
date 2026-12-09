@@ -1,0 +1,1837 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2D 多圖層動態氛圍打光工作坊</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* 核心防護機制：避免 Tailwind 未載入時，SVG 圖示變成巨無霸撐爆版面 */
+        svg {
+            max-width: 24px;
+            max-height: 24px;
+        }
+        
+        /* 基本佈局底線，確保在沒有外部 CSS 的情況下也不會完全崩潰 */
+        body {
+            margin: 0;
+            background-color: #0b0c10;
+            color: #e2e8f0;
+            font-family: system-ui, -apple-system, sans-serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        /* 畫布的透明棋盤格背景 */
+        .checkerboard {
+            background-color: #1a1c23;
+            background-image: linear-gradient(45deg, #121418 25%, transparent 25%, transparent 75%, #121418 75%, #121418), 
+                              linear-gradient(45deg, #121418 25%, transparent 25%, transparent 75%, #121418 75%, #121418);
+            background-size: 20px 20px;
+            background-position: 0 0, 10px 10px;
+        }
+    </style>
+</head>
+<body class="bg-[#0b0c10] text-slate-200 h-screen flex flex-col font-sans overflow-hidden">
+    <header class="h-14 bg-[#181a1f] border-b border-[#282c34] px-3 lg:px-4 flex items-center justify-between shrink-0 z-20 gap-2 overflow-x-auto">
+        <div class="flex items-center space-x-2.5 shrink-0">
+            <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20">
+                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-xs sm:text-sm font-bold tracking-wide text-slate-100">2D 多圖層動態氛圍打光工作坊</h1>
+                <p class="text-[10px] text-slate-400 hidden sm:block">巨物景深海報版 · 7圖層分層打光與雲霧引擎</p>
+            </div>
+        </div>
+
+        <!-- 自訂義畫布長寬尺寸控制 -->
+        <div class="flex items-center space-x-1.5 bg-[#121316] px-2.5 py-1 rounded-lg border border-[#282c34] shrink-0 text-xs">
+            <span class="text-slate-400 text-[11px]">畫布尺寸:</span>
+            <input type="number" id="input-canvas-w" value="1080" min="128" max="4096" step="10" class="w-16 bg-[#1c1f26] border border-slate-700 rounded px-1.5 py-0.5 text-center text-sky-300 font-mono text-xs focus:outline-none focus:border-sky-500" title="自訂寬度 (px)">
+            <span class="text-slate-500">×</span>
+            <input type="number" id="input-canvas-h" value="1620" min="128" max="4096" step="10" class="w-16 bg-[#1c1f26] border border-slate-700 rounded px-1.5 py-0.5 text-center text-sky-300 font-mono text-xs focus:outline-none focus:border-sky-500" title="自訂高度 (px)">
+            <button id="btn-apply-size" class="px-2 py-0.5 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded text-[11px] transition">套用</button>
+            <select id="select-preset-size" class="bg-[#1c1f26] border border-slate-700 rounded px-1.5 py-0.5 text-[11px] text-slate-300 focus:outline-none cursor-pointer">
+                <option value="1080x1620">海報直式 (2:3)</option>
+                <option value="1080x1920">手機/限動 (9:16)</option>
+                <option value="1920x1080">電影橫式 (16:9)</option>
+                <option value="2000x2000">正方形 (1:1)</option>
+                <option value="2480x3508">A4 印刷 (300dpi)</option>
+            </select>
+        </div>
+
+        <!-- 檢視輔助開關 -->
+        <div class="hidden xl:flex items-center space-x-3 bg-[#121316] px-3 py-1 rounded-lg border border-[#282c34] shrink-0">
+            <label class="flex items-center space-x-1.5 cursor-pointer text-xs text-slate-300 hover:text-white">
+                <input type="checkbox" id="toggle-gizmos" checked class="rounded bg-slate-700 border-slate-600 text-sky-500 focus:ring-0">
+                <span>光點控制</span>
+            </label>
+            <div class="h-3 w-[1px] bg-slate-700"></div>
+            <label class="flex items-center space-x-1.5 cursor-pointer text-xs text-slate-300 hover:text-white">
+                <input type="checkbox" id="toggle-parallax" checked class="rounded bg-slate-700 border-slate-600 text-sky-500 focus:ring-0">
+                <span>微視差</span>
+            </label>
+            <div class="h-3 w-[1px] bg-slate-700"></div>
+            <label class="flex items-center space-x-1.5 cursor-pointer text-xs text-slate-300 hover:text-white" title="檢視演算法自動生成的立體法線貼圖">
+                <input type="checkbox" id="toggle-normal-view" class="rounded bg-slate-700 border-slate-600 text-purple-500 focus:ring-0">
+                <span class="text-purple-300">法線檢視</span>
+            </label>
+        </div>
+
+        <!-- 右側動作按鈕 -->
+        <div class="flex items-center space-x-2 shrink-0">
+            <button id="btn-reset-demo" class="px-2.5 py-1.5 text-xs font-medium bg-[#252830] hover:bg-[#30343f] text-slate-300 rounded-lg border border-[#363b47] transition">
+                巨物範例
+            </button>
+            <button id="btn-export" class="px-3 py-1.5 text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white rounded-lg shadow-md shadow-sky-600/20 flex items-center space-x-1.5 transition">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                </svg>
+                <span>輸出 PNG</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- 主工作區 (三欄式配置) -->
+    <main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+        
+        <!-- 左側欄：7層獨立透明 PNG 圖層管理 (前景 + 5角色 + 背景) -->
+        <aside class="w-full lg:w-80 bg-[#16181d] border-b lg:border-b-0 lg:border-r border-[#282c34] flex flex-col shrink-0 max-h-[34vh] lg:max-h-full overflow-y-auto">
+            <div class="p-2.5 border-b border-[#282c34] flex items-center justify-between sticky top-0 bg-[#16181d] z-10">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                    <span id="layer-count-title">圖層架構 (共 7 層)</span>
+                </span>
+                <button id="btn-add-layer" class="px-2 py-0.5 bg-sky-600 hover:bg-sky-500 text-white rounded text-[10px] transition flex items-center gap-1">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                    新增
+                </button>
+            </div>
+
+            <div id="layers-container" class="p-2.5 space-y-2">
+                <!-- 圖層卡片由 JS 動態生成 -->
+            </div>
+        </aside>
+
+        <!-- 中央欄：WebGL 互動預覽畫布 -->
+        <section class="flex-1 relative flex flex-col items-center justify-center bg-[#0d0e11] p-4 overflow-hidden" id="canvas-wrapper">
+            <!-- 畫布比例與提示資訊 -->
+            <div class="absolute top-3 left-4 z-10 flex flex-wrap items-center gap-2 pointer-events-none">
+                <span class="px-2 py-0.5 text-[11px] bg-black/70 backdrop-blur-md text-slate-200 rounded border border-white/10 font-mono">
+                    輸出解析度: <span id="canvas-res-label" class="text-sky-400 font-bold">1080 × 1620</span> px
+                </span>
+                <span class="px-2 py-0.5 text-[11px] bg-sky-950/75 backdrop-blur-md text-sky-300 rounded border border-sky-500/20">
+                    拖曳畫面光點可移動位置 · 展開左側圖層可調整巨物縮放與法線
+                </span>
+            </div>
+
+            <!-- 畫布容器 -->
+            <div id="stage-container" class="relative shadow-2xl rounded-lg overflow-hidden checkerboard border border-[#2c313c] flex items-center justify-center" style="aspect-ratio: 1080/1620; height: 88%; max-width: 95%;">
+                <canvas id="gl-canvas" class="w-full h-full block"></canvas>
+                <!-- 燈光 Gizmo 互動覆蓋層 -->
+                <div id="gizmo-overlay" class="absolute inset-0 pointer-events-auto cursor-crosshair"></div>
+            </div>
+        </section>
+
+        <!-- 右側欄：環境底光、前景雲霧效果與三盞獨立光源 -->
+        <aside class="w-full lg:w-85 xl:w-96 bg-[#16181d] border-t lg:border-t-0 lg:border-l border-[#282c34] flex flex-col shrink-0 max-h-[36vh] lg:max-h-full overflow-y-auto">
+            
+            <!-- 區塊一：全域環境底光 (Ambient Light) -->
+            <div class="p-3 border-b border-[#282c34] bg-[#1a1d24]">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-200 flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+                        1. 環境底光 (暗部基礎氛圍)
+                    </span>
+                    <input type="color" id="ambient-color" value="#1b2644" title="選擇環境光色調">
+                </div>
+                <div class="grid grid-cols-2 gap-2.5 text-[11px]">
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span class="text-slate-400">環境暗部亮度</span>
+                            <span id="ambient-intensity-val" class="text-sky-400 font-mono">0.32</span>
+                        </div>
+                        <input type="range" id="ambient-intensity" min="0" max="1.2" step="0.01" value="0.32" class="w-full">
+                    </div>
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span class="text-slate-400">全域輪廓逆光</span>
+                            <span id="rim-boost-val" class="text-sky-400 font-mono">0.85</span>
+                        </div>
+                        <input type="range" id="rim-boost" min="0" max="2.5" step="0.05" value="0.85" class="w-full">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 區塊二：前景雲霧與景深空氣透視 (Atmospheric Mist & Depth Haze) -->
+            <div class="p-3 border-b border-[#282c34] bg-[#171b22]">
+                <div class="flex items-center justify-between mb-2">
+                    <label class="flex items-center space-x-2 cursor-pointer">
+                        <input type="checkbox" id="mist-enabled" checked class="rounded bg-slate-700 border-slate-600 text-teal-400 focus:ring-0">
+                        <span class="text-xs font-bold uppercase tracking-wider text-teal-300 flex items-center gap-1.5">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path></svg>
+                            2. 前景雲霧與巨物空氣感
+                        </span>
+                    </label>
+                    <input type="color" id="mist-color" value="#6b8cce" title="選擇雲霧與空氣色調">
+                </div>
+
+                <div class="space-y-2 text-[11px]">
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <div class="flex justify-between mb-0.5">
+                                <span class="text-slate-400">前景雲霧濃度</span>
+                                <span id="mist-density-val" class="text-teal-300 font-mono">0.55</span>
+                            </div>
+                            <input type="range" id="mist-density" min="0" max="1.2" step="0.02" value="0.55" class="w-full">
+                        </div>
+                        <div>
+                            <div class="flex justify-between mb-0.5" title="強化遠景巨物與背景的大氣融合感">
+                                <span class="text-slate-400">遠景空氣透視</span>
+                                <span id="depth-haze-val" class="text-teal-300 font-mono">0.45</span>
+                            </div>
+                            <input type="range" id="depth-haze" min="0" max="1.0" step="0.02" value="0.45" class="w-full">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <div class="flex justify-between mb-0.5">
+                                <span class="text-slate-400">雲霧爬升高度</span>
+                                <span id="mist-height-val" class="text-slate-300 font-mono">0.52</span>
+                            </div>
+                            <input type="range" id="mist-height" min="0.1" max="1.2" step="0.02" value="0.52" class="w-full">
+                        </div>
+                        <div>
+                            <div class="flex justify-between mb-0.5">
+                                <span class="text-slate-400">雲霧流動速度</span>
+                                <span id="mist-speed-val" class="text-slate-300 font-mono">0.35</span>
+                            </div>
+                            <input type="range" id="mist-speed" min="0" max="1.5" step="0.05" value="0.35" class="w-full">
+                        </div>
+                    </div>
+                    <div class="mt-2 pt-2 border-t border-[#2a2f3b]">
+                        <div class="flex justify-between mb-0.5 items-center">
+                            <span class="text-slate-300 font-medium">雲霧穿插層級 (Z-Index)</span>
+                            <span id="mist-index-val" class="text-teal-300 font-mono text-[10px] bg-teal-900/30 px-1.5 py-0.5 rounded border border-teal-500/30">前景 之下</span>
+                        </div>
+                        <input type="range" id="mist-index" min="0" max="7" step="1" value="6" class="w-full mt-1">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 區塊三：三盞獨立氛圍光源 (包含白光，各自獨立開關) -->
+            <div class="p-2.5 border-b border-[#282c34] flex items-center justify-between sticky top-0 bg-[#16181d] z-10">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                    3. 三重獨立氛圍光源 (含白光)
+                </span>
+                <span class="text-[10px] text-slate-400">可獨立開關與指定受光層</span>
+            </div>
+
+            <div id="lights-container" class="p-2.5 space-y-2.5">
+                <!-- 三盞燈光控制卡片由 JS 動態生成 -->
+            </div>
+        </aside>
+    </main>
+
+    <!-- 訊息提示 Toast -->
+    <div id="toast-msg" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-800 text-white px-4 py-2 rounded-lg shadow-xl border border-slate-600 text-xs font-medium opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+        提示訊息
+    </div>
+
+<script>
+/**
+ * ============================================================================
+ * 2D 多圖層動態氛圍打光工作坊 - 巨物景深海報專用引擎
+ * 支援：
+ * - 7 個獨立圖層 (背景 + 角色1~5 + 前景)
+ * - 3 盞獨立開關光源 (暖主光 + 冷輪廓光 + 純白聖光/頂光) 與逐層遮罩控制
+ * - 即時 FBM 碎形噪音前景流動雲霧 + 遠景大氣透視 (Depth Haze)
+ * - 自訂義畫布長寬解析度與高畫質 PNG 匯出
+ * ============================================================================
+ */
+
+function showToast(msg) {
+    const toast = document.getElementById('toast-msg');
+    toast.textContent = msg;
+    toast.classList.remove('opacity-0');
+    setTimeout(() => {
+        toast.classList.add('opacity-0');
+    }, 2600);
+}
+
+function hexToRgb(hex) {
+    const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+    return result ? [
+        parseInt(result[1], 16) / 255,
+        parseInt(result[2], 16) / 255,
+        parseInt(result[3], 16) / 255
+    ] : [1, 1, 1];
+}
+
+// 應用程式全域狀態
+const AppState = {
+    canvasWidth: 1080,
+    canvasHeight: 1620,
+    showGizmos: true,
+    enableParallax: true,
+    normalViewMode: false,
+    mousePos: { x: 0, y: 0 },
+    smoothMouse: { x: 0, y: 0 },
+    startTime: performance.now(),
+
+    // 環境底光
+    ambientColor: '#1b2644',
+    ambientIntensity: 0.32,
+    rimBoost: 0.85,
+
+    // 前景雲霧與景深空氣感參數
+    mist: {
+        enabled: true,
+        color: '#7da0d6',
+        density: 0.55,
+        depthHaze: 0.45,
+        height: 0.52,
+        speed: 0.35,
+        renderIndex: 6 // 決定雲霧要在第幾個圖層之前繪製
+    },
+
+    selectedLightId: 'light-1',
+    draggingLightId: null,
+    expandedLayerIdx: 'char1', // 改用 ID 追蹤展開狀態
+
+    // 獨立圖層配置 (動態陣列，渲染順序由後到前)
+    layers: [
+        {
+            id: 'bg',
+            name: '背景',
+            badgeColor: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
+            visible: true,
+            opacity: 1.0,
+            scale: 1.0,
+            offsetX: 0.0,
+            offsetY: 0.0,
+            zDepth: 0.05,
+            normalStrength: 1.2,
+            texture: null,
+            normalTexture: null,
+            aspect: 1080/1620,
+            hasCustomImage: false
+        },
+        {
+            id: 'char1',
+            name: '巨物 (遠)',
+            badgeColor: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
+            visible: true,
+            opacity: 1.0,
+            scale: 1.0,
+            offsetX: 0.0,
+            offsetY: 0.0,
+            zDepth: 0.22,
+            normalStrength: 3.2,
+            texture: null,
+            normalTexture: null,
+            aspect: 1080/1620,
+            hasCustomImage: false
+        },
+        {
+            id: 'char2',
+            name: '山脈 (中遠)',
+            badgeColor: 'bg-sky-500/20 text-sky-300 border-sky-500/30',
+            visible: true,
+            opacity: 1.0,
+            scale: 1.0,
+            offsetX: 0.0,
+            offsetY: 0.0,
+            zDepth: 0.38,
+            normalStrength: 2.5,
+            texture: null,
+            normalTexture: null,
+            aspect: 1080/1620,
+            hasCustomImage: false
+        },
+        {
+            id: 'char3',
+            name: '主角 (中)',
+            badgeColor: 'bg-blue-500/20 text-blue-300 border-blue-500/30',
+            visible: true,
+            opacity: 1.0,
+            scale: 1.0,
+            offsetX: 0.0,
+            offsetY: 0.0,
+            zDepth: 0.55,
+            normalStrength: 2.8,
+            texture: null,
+            normalTexture: null,
+            aspect: 1080/1620,
+            hasCustomImage: false
+        },
+        {
+            id: 'char4',
+            name: '角色 4',
+            badgeColor: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/30',
+            visible: true,
+            opacity: 1.0,
+            scale: 1.0,
+            offsetX: 0.0,
+            offsetY: 0.0,
+            zDepth: 0.70,
+            normalStrength: 2.2,
+            texture: null,
+            normalTexture: null,
+            aspect: 1080/1620,
+            hasCustomImage: false
+        },
+        {
+            id: 'char5',
+            name: '角色 5',
+            badgeColor: 'bg-violet-500/20 text-violet-300 border-violet-500/30',
+            visible: true,
+            opacity: 1.0,
+            scale: 1.0,
+            offsetX: 0.0,
+            offsetY: 0.0,
+            zDepth: 0.84,
+            normalStrength: 2.0,
+            texture: null,
+            normalTexture: null,
+            aspect: 1080/1620,
+            hasCustomImage: false
+        },
+        {
+            id: 'fg',
+            name: '前景',
+            badgeColor: 'bg-purple-500/20 text-purple-300 border-purple-500/30',
+            visible: true,
+            opacity: 1.0,
+            scale: 1.04,
+            offsetX: 0.0,
+            offsetY: 0.0,
+            zDepth: 0.96,
+            normalStrength: 1.8,
+            texture: null,
+            normalTexture: null,
+            aspect: 1080/1620,
+            hasCustomImage: false
+        }
+    ],
+
+    // 3 盞獨立光源 (改用層級 ID 來記憶遮罩，無懼圖層重新排序)
+    lights: [
+        {
+            id: 'light-1',
+            name: '光源 1 · 暖色氛圍光',
+            enabled: true,
+            x: 0.25,
+            y: 0.35,
+            z: 0.24,
+            color: '#ff934f',
+            intensity: 1.7,
+            radius: 0.75,
+            layerMask: ['bg', 'char1', 'char2', 'char3']
+        },
+        {
+            id: 'light-2',
+            name: '光源 2 · 冷色輪廓逆光',
+            enabled: true,
+            x: 0.78,
+            y: 0.45,
+            z: 0.12,
+            color: '#38bdf8',
+            intensity: 2.0,
+            radius: 0.70,
+            layerMask: ['char1', 'char2', 'char3', 'char4', 'char5', 'fg']
+        },
+        {
+            id: 'light-3',
+            name: '光源 3 · 純白聖光 / 頂光',
+            enabled: true,
+            x: 0.50,
+            y: 0.16,
+            z: 0.18,
+            color: '#ffffff',
+            intensity: 2.2,
+            radius: 0.80,
+            layerMask: ['bg', 'char1', 'char3']
+        }
+    ]
+};
+
+// 用於初始化未使用的紋理插槽
+let emptyWebGLTexture = null;
+
+/**
+ * ============================================================================
+ * 演算法核心：從純 2D PNG 自動推算立體法線貼圖 (Normal Map + Alpha Edge)
+ * ============================================================================
+ */
+function generateNormalMapFromImage(imgSource) {
+    const maxDim = 1024;
+    let w = imgSource.width || imgSource.videoWidth || 512;
+    let h = imgSource.height || imgSource.videoHeight || 512;
+    if (w > maxDim || h > maxDim) {
+        const ratio = Math.min(maxDim / w, maxDim / h);
+        w = Math.round(w * ratio);
+        h = Math.round(h * ratio);
+    }
+
+    const tempCanvas = document.createElement('canvas');
+    tempCanvas.width = w;
+    tempCanvas.height = h;
+    const ctx = tempCanvas.getContext('2d');
+    ctx.drawImage(imgSource, 0, 0, w, h);
+
+    const imgData = ctx.getImageData(0, 0, w, h);
+    const data = imgData.data;
+
+    // 建立平滑的 Alpha 輪廓高度場，讓邊緣產生立體圓弧法線
+    const blurCanvas = document.createElement('canvas');
+    blurCanvas.width = w;
+    blurCanvas.height = h;
+    const blurCtx = blurCanvas.getContext('2d');
+    blurCtx.filter = 'blur(9px)';
+    blurCtx.drawImage(tempCanvas, 0, 0);
+    const blurData = blurCtx.getImageData(0, 0, w, h).data;
+
+    const heightField = new Float32Array(w * h);
+    for (let i = 0; i < w * h; i++) {
+        const idx = i * 4;
+        const r = data[idx] / 255;
+        const g = data[idx + 1] / 255;
+        const b = data[idx + 2] / 255;
+        const a = data[idx + 3] / 255;
+        const smoothA = blurData[idx + 3] / 255;
+
+        const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+        heightField[i] = (smoothA * 0.75 + lum * a * 0.25);
+    }
+
+    const normalCanvas = document.createElement('canvas');
+    normalCanvas.width = w;
+    normalCanvas.height = h;
+    const nCtx = normalCanvas.getContext('2d');
+    const nImgData = nCtx.createImageData(w, h);
+    const nData = nImgData.data;
+
+    const getH = (x, y) => {
+        const cx = Math.max(0, Math.min(w - 1, x));
+        const cy = Math.max(0, Math.min(h - 1, y));
+        return heightField[cy * w + cx];
+    };
+
+    for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+            const idx = (y * w + x) * 4;
+            const alpha = data[idx + 3];
+
+            const tl = getH(x - 1, y - 1);
+            const t  = getH(x,     y - 1);
+            const tr = getH(x + 1, y - 1);
+            const l  = getH(x - 1, y);
+            const r  = getH(x + 1, y);
+            const bl = getH(x - 1, y + 1);
+            const b  = getH(x,     y + 1);
+            const br = getH(x + 1, y + 1);
+
+            const dX = (tr + 2 * r + br) - (tl + 2 * l + bl);
+            const dY = (bl + 2 * b + br) - (tl + 2 * t + tr);
+
+            let nx = -dX * 2.5;
+            let ny = -dY * 2.5;
+            let nz = 1.0;
+
+            const len = Math.hypot(nx, ny, nz);
+            nx /= len;
+            ny /= len;
+            nz /= len;
+
+            nData[idx]     = Math.round((nx * 0.5 + 0.5) * 255);
+            nData[idx + 1] = Math.round((ny * 0.5 + 0.5) * 255);
+            nData[idx + 2] = Math.round((nz * 0.5 + 0.5) * 255);
+            const edgeFactor = Math.max(0, Math.min(1, (alpha / 255) * (1.0 - (blurData[idx + 3] / 255) * 0.85)));
+            nData[idx + 3] = Math.round(edgeFactor * 255);
+        }
+    }
+
+    nCtx.putImageData(nImgData, 0, 0);
+    return normalCanvas;
+}
+
+/**
+ * ============================================================================
+ * 預設示範圖形生成器：「巨物景深海報」範例場景
+ * 展示：遠景超巨型遺跡泰坦 (角色1) + 中遠景山脈飛鳥 (角色2) + 主角仰望剪影 (角色3) + 前景岩石松枝 (前景)
+ * ============================================================================
+ */
+function createGiantPosterDemoCanvas(layerId) {
+    const c = document.createElement('canvas');
+    c.width = 1080;
+    c.height = 1620;
+    const ctx = c.getContext('2d');
+
+    if (layerId === 'bg') {
+        // 深邃暮光天幕
+        const sky = ctx.createLinearGradient(0, 0, 0, 1620);
+        sky.addColorStop(0, '#172038');
+        sky.addColorStop(0.45, '#2b3a5c');
+        sky.addColorStop(0.8, '#3d4c6e');
+        sky.addColorStop(1, '#1e2638');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, 1080, 1620);
+
+        // 巨大光環天體
+        const moonGrad = ctx.createRadialGradient(540, 340, 20, 540, 340, 220);
+        moonGrad.addColorStop(0, '#f8fafc');
+        moonGrad.addColorStop(0.5, '#cbd5e1');
+        moonGrad.addColorStop(1, 'rgba(203, 213, 225, 0)');
+        ctx.fillStyle = moonGrad;
+        ctx.beginPath();
+        ctx.arc(540, 340, 220, 0, Math.PI * 2);
+        ctx.fill();
+
+    } else if (layerId === 'char1') {
+        // 角色 1：遠景超巨物 (頂天立地的古代巨像剪影，帶有立體肩甲與光環)
+        ctx.clearRect(0, 0, 1080, 1620);
+        const cx = 540;
+
+        // 巨物身軀 (從底部雲海延伸至高空)
+        const titanGrad = ctx.createLinearGradient(cx - 260, 220, cx + 260, 1500);
+        titanGrad.addColorStop(0, '#64748b');
+        titanGrad.addColorStop(0.5, '#475569');
+        titanGrad.addColorStop(1, '#1e293b');
+        ctx.fillStyle = titanGrad;
+
+        ctx.beginPath();
+        ctx.moveTo(cx - 340, 1620);
+        ctx.lineTo(cx - 280, 720);
+        // 巨型左肩甲
+        ctx.lineTo(cx - 380, 620);
+        ctx.lineTo(cx - 190, 480);
+        // 巨像頭部與角冠
+        ctx.lineTo(cx - 95, 450);
+        ctx.lineTo(cx - 125, 250);
+        ctx.lineTo(cx - 45, 390);
+        ctx.lineTo(cx, 350);
+        ctx.lineTo(cx + 45, 390);
+        ctx.lineTo(cx + 125, 250);
+        ctx.lineTo(cx + 95, 450);
+        // 巨型右肩甲
+        ctx.lineTo(cx + 190, 480);
+        ctx.lineTo(cx + 380, 620);
+        ctx.lineTo(cx + 280, 720);
+        ctx.lineTo(cx + 340, 1620);
+        ctx.closePath();
+        ctx.fill();
+
+        // 巨像胸口發光核心與雙眼
+        ctx.fillStyle = '#e2e8f0';
+        ctx.beginPath();
+        ctx.ellipse(cx - 35, 440, 14, 6, 0.2, 0, Math.PI * 2);
+        ctx.ellipse(cx + 35, 440, 14, 6, -0.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(cx, 660, 32, 0, Math.PI * 2);
+        ctx.fill();
+
+    } else if (layerId === 'char2') {
+        // 角色 2：中遠景山脈與盤旋巨鳥群 (用來對比巨物尺度的比例尺)
+        ctx.clearRect(0, 0, 1080, 1620);
+        ctx.fillStyle = '#263147';
+        ctx.beginPath();
+        ctx.moveTo(0, 1250);
+        ctx.lineTo(240, 960);
+        ctx.lineTo(490, 1180);
+        ctx.lineTo(820, 920);
+        ctx.lineTo(1080, 1140);
+        ctx.lineTo(1080, 1620);
+        ctx.lineTo(0, 1620);
+        ctx.closePath();
+        ctx.fill();
+
+        // 飛鳥剪影 (強化巨物比例尺)
+        ctx.fillStyle = '#1e293b';
+        const drawBird = (bx, by, s) => {
+            ctx.beginPath();
+            ctx.moveTo(bx, by);
+            ctx.quadraticCurveTo(bx - 12 * s, by - 10 * s, bx - 24 * s, by - 2 * s);
+            ctx.quadraticCurveTo(bx - 10 * s, by - 4 * s, bx, by + 3 * s);
+            ctx.quadraticCurveTo(bx + 10 * s, by - 4 * s, bx + 24 * s, by - 2 * s);
+            ctx.quadraticCurveTo(bx + 12 * s, by - 10 * s, bx, by);
+            ctx.fill();
+        };
+        drawBird(260, 680, 1.1);
+        drawBird(310, 650, 0.8);
+        drawBird(220, 710, 0.7);
+        drawBird(790, 580, 1.0);
+        drawBird(840, 610, 0.75);
+
+    } else if (layerId === 'char3') {
+        // 角色 3：主角層 (站在懸崖邊緣仰望巨物的旅人)
+        ctx.clearRect(0, 0, 1080, 1620);
+
+        // 主角站立的懸崖岩塊
+        const cliffGrad = ctx.createLinearGradient(120, 1220, 560, 1620);
+        cliffGrad.addColorStop(0, '#334155');
+        cliffGrad.addColorStop(1, '#0f172a');
+        ctx.fillStyle = cliffGrad;
+        ctx.beginPath();
+        ctx.moveTo(80, 1620);
+        ctx.lineTo(140, 1340);
+        ctx.lineTo(390, 1290);
+        ctx.lineTo(520, 1360);
+        ctx.lineTo(620, 1620);
+        ctx.closePath();
+        ctx.fill();
+
+        // 主角人物剪影 (比例極小，與遠方巨物形成強烈震撼對比)
+        const px = 350, py = 1295;
+        ctx.fillStyle = '#475569';
+        // 披風
+        ctx.beginPath();
+        ctx.moveTo(px, py - 75);
+        ctx.lineTo(px - 28, py);
+        ctx.lineTo(px + 22, py);
+        ctx.closePath();
+        ctx.fill();
+        // 頭部
+        ctx.beginPath();
+        ctx.arc(px, py - 84, 11, 0, Math.PI * 2);
+        ctx.fill();
+        // 飄動圍巾
+        ctx.fillStyle = '#9a3412';
+        ctx.beginPath();
+        ctx.moveTo(px - 4, py - 74);
+        ctx.quadraticCurveTo(px - 35, py - 78, px - 52, py - 68);
+        ctx.lineTo(px - 48, py - 60);
+        ctx.quadraticCurveTo(px - 25, py - 68, px - 2, py - 68);
+        ctx.fill();
+
+    } else if (layerId === 'char4' || layerId === 'char5') {
+        // 角色 4 & 5 預設留空透明，供使用者自由匯入額外角色 PNG
+        ctx.clearRect(0, 0, 1080, 1620);
+
+    } else if (layerId === 'fg') {
+        // 前景：畫面兩側與底部的近景暗部岩石與松針框架 (Framing)
+        ctx.clearRect(0, 0, 1080, 1620);
+        ctx.fillStyle = '#1e293b';
+
+        // 右下前景巨石
+        ctx.beginPath();
+        ctx.moveTo(680, 1620);
+        ctx.lineTo(780, 1410);
+        ctx.lineTo(960, 1310);
+        ctx.lineTo(1080, 1260);
+        ctx.lineTo(1080, 1620);
+        ctx.closePath();
+        ctx.fill();
+
+        // 左側上方垂落的松樹枝葉剪影
+        const drawBranch = (bx, by, scale, angle) => {
+            ctx.save();
+            ctx.translate(bx, by);
+            ctx.rotate(angle);
+            ctx.scale(scale, scale);
+            ctx.fillStyle = '#273549';
+            ctx.beginPath();
+            ctx.moveTo(0, -8);
+            ctx.quadraticCurveTo(140, -15, 280, 12);
+            ctx.quadraticCurveTo(140, 25, 0, 10);
+            ctx.fill();
+            ctx.restore();
+        };
+        drawBranch(-20, 180, 1.3, 0.25);
+        drawBranch(-30, 320, 1.1, 0.35);
+        drawBranch(1100, 260, 1.2, 2.85);
+    }
+
+    return c;
+}
+
+/**
+ * ============================================================================
+ * WebGL2 渲染引擎與 GLSL Shader 定義 (支援 7 圖層 + 3 光源 + 動態 FBM 雲霧)
+ * ============================================================================
+ */
+const glCanvas = document.getElementById('gl-canvas');
+const gl = glCanvas.getContext('webgl2', { preserveDrawingBuffer: true, alpha: true, premultipliedAlpha: false });
+
+if (!gl) {
+    showToast('您的瀏覽器不支援 WebGL2，請使用最新版 Chrome / Edge / Safari。');
+}
+
+const VS_SOURCE = `#version 300 es
+in vec2 a_position;
+out vec2 v_uv;
+void main() {
+    v_uv = vec2(a_position.x * 0.5 + 0.5, 1.0 - (a_position.y * 0.5 + 0.5));
+    gl_Position = vec4(a_position, 0.0, 1.0);
+}`;
+
+const FS_SOURCE = `#version 300 es
+precision highp float;
+
+in vec2 v_uv;
+out vec4 fragColor;
+
+#define MAX_LAYERS 8
+#define MAX_LIGHTS 3
+
+// 圖層貼圖與自動法線貼圖
+uniform sampler2D u_tex[MAX_LAYERS];
+uniform sampler2D u_norm[MAX_LAYERS];
+
+// 動態圖層數量與雲霧插入點
+uniform int u_activeLayers;
+uniform int u_mistLayerIndex;
+
+// 圖層參數: vec4(visible, opacity, scale, normalStrength)
+uniform vec4 u_layerParams[MAX_LAYERS];
+// 圖層位移與深度: vec4(offsetX, offsetY, zDepth, layerAspect)
+uniform vec4 u_layerTransform[MAX_LAYERS];
+
+uniform float u_canvasAspect;
+uniform vec2 u_parallaxOffset;
+uniform vec3 u_ambientColor;
+uniform float u_ambientIntensity;
+uniform float u_rimBoost;
+uniform bool u_normalViewMode;
+uniform float u_time;
+
+// 前景雲霧與景深空氣透視參數
+uniform bool u_mistEnabled;
+uniform vec3 u_mistColor;
+uniform float u_mistDensity;
+uniform float u_depthHaze;
+uniform float u_mistHeight;
+uniform float u_mistSpeed;
+
+// 3 盞獨立氛圍光源
+uniform vec3 u_lightPos[MAX_LIGHTS];
+uniform vec3 u_lightColor[MAX_LIGHTS];
+uniform vec3 u_lightParams[MAX_LIGHTS]; // x: intensity, y: radius, z: enabled
+uniform float u_lightMasks[MAX_LIGHTS * MAX_LAYERS]; // 3 * 8 攤平受光遮罩
+
+// 2D 噪聲與碎形布朗運動 (FBM) 用於生成自然流動的雲霧紋理
+float hash(vec2 p) {
+    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+}
+
+float noise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    float a = hash(i);
+    float b = hash(i + vec2(1.0, 0.0));
+    float c = hash(i + vec2(0.0, 1.0));
+    float d = hash(i + vec2(1.0, 1.0));
+    return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+
+float fbm(vec2 p) {
+    float v = 0.0;
+    float amp = 0.5;
+    mat2 rot = mat2(cos(0.5), sin(0.5), -sin(0.5), cos(0.5));
+    for (int i = 0; i < 4; i++) {
+        v += amp * noise(p);
+        p = rot * p * 2.05 + vec2(1.7, 9.2);
+        amp *= 0.5;
+    }
+    return v;
+}
+
+// 獨立的雲霧渲染模組，可被安插在任意圖層深度
+void applyMist(inout vec4 outColor, vec2 uv) {
+    vec2 mistUV = vec2(uv.x * u_canvasAspect, uv.y);
+    float t = u_time * u_mistSpeed * 0.15;
+
+    // 雙層視差流動噪音，營造層次豐富的雲海翻湧感
+    float n1 = fbm(mistUV * 2.6 + vec2(t, -t * 0.25));
+    float n2 = fbm(mistUV * 5.2 - vec2(t * 1.4, t * 0.15));
+    float cloudPattern = mix(n1, n2, 0.45);
+
+    // 垂直高度遮罩：控制雲霧從畫面底部向上蔓延的高度
+    float bottomY = 1.0 - uv.y; // 0 在底部, 1 在頂部
+    float heightMask = 1.0 - smoothstep(0.0, max(0.05, u_mistHeight * 1.25), bottomY);
+
+    float mistAlpha = clamp(cloudPattern * heightMask * u_mistDensity * 1.35, 0.0, 0.95);
+
+    // 讓前景雲霧也會被開啟的光源微幅照亮，產生丁達爾光暈感
+    vec3 litMistColor = u_mistColor * (u_ambientIntensity * 1.2 + 0.35);
+    for (int i = 0; i < MAX_LIGHTS; i++) {
+        if (u_lightParams[i].z < 0.5) continue;
+        vec2 diff = vec2((u_lightPos[i].x - uv.x) * u_canvasAspect, u_lightPos[i].y - uv.y);
+        float dist = length(diff);
+        float atten = clamp(1.0 - (dist / (u_lightParams[i].y * 1.2)), 0.0, 1.0);
+        litMistColor += u_lightColor[i] * u_lightParams[i].x * atten * atten * 0.28;
+    }
+
+    outColor.rgb = mix(outColor.rgb, litMistColor, mistAlpha);
+    outColor.a = max(outColor.a, mistAlpha);
+}
+
+// 圖層座標轉換
+vec2 transformLayerUV(vec2 uv, int idx) {
+    float scale = u_layerParams[idx].z;
+    vec2 offset = u_layerTransform[idx].xy;
+    float zDepth = u_layerTransform[idx].z;
+    float layerAspect = u_layerTransform[idx].w;
+
+    vec2 parallax = u_parallaxOffset * (zDepth - 0.4) * 0.04;
+    vec2 p = uv - 0.5 - offset - parallax;
+
+    if (layerAspect > u_canvasAspect) {
+        p.y *= (layerAspect / u_canvasAspect);
+    } else {
+        p.x *= (u_canvasAspect / layerAspect);
+    }
+
+    p /= scale;
+    return p + 0.5;
+}
+
+// 渲染單一圖層 (必須傳入常數索引或透過迴圈採樣)
+vec4 computeLayerColor(int idx, vec4 baseColor, vec4 normSample, vec2 uv) {
+    float opacity = u_layerParams[idx].y;
+    float alpha = baseColor.a * opacity;
+    if (alpha <= 0.001) return vec4(0.0);
+
+    float normStrength = u_layerParams[idx].w;
+    vec3 normal = normalize(vec3(
+        (normSample.r * 2.0 - 1.0) * normStrength,
+        (normSample.g * 2.0 - 1.0) * normStrength,
+        normSample.b * 2.0 - 1.0
+    ));
+
+    if (u_normalViewMode) {
+        return vec4(normal * 0.5 + 0.5, alpha);
+    }
+
+    float edgeMask = normSample.a;
+    float zDepth = u_layerTransform[idx].z;
+
+    // 1. 基礎環境暗部光
+    vec3 finalRGB = baseColor.rgb * (u_ambientColor * u_ambientIntensity * 1.8 + vec3(0.05));
+
+    // 2. 累加 3 盞動態氛圍燈
+    for (int i = 0; i < MAX_LIGHTS; i++) {
+        if (u_lightParams[i].z < 0.5) continue;
+
+        float mask = u_lightMasks[i * MAX_LAYERS + idx];
+        if (mask < 0.5) continue;
+
+        vec3 lPos = u_lightPos[i];
+        vec3 lCol = u_lightColor[i];
+        float lIntensity = u_lightParams[i].x;
+        float lRadius = max(0.05, u_lightParams[i].y);
+
+        vec2 diff = vec2((lPos.x - uv.x) * u_canvasAspect, lPos.y - uv.y);
+        float dist = length(diff);
+
+        float atten = clamp(1.0 - (dist / lRadius), 0.0, 1.0);
+        atten = atten * atten * (3.0 - 2.0 * atten);
+
+        if (atten > 0.0) {
+            vec3 lightDir = normalize(vec3(diff.x, diff.y, lPos.z));
+            float NdotL = max(dot(normal, lightDir), 0.0);
+
+            vec2 rimDir2D = normalize(diff + vec2(0.0001));
+            float rimAlignment = max(dot(normal.xy, rimDir2D), 0.0);
+            float rimLight = pow(rimAlignment, 1.45) * edgeMask * u_rimBoost * 1.7;
+
+            vec3 lightContribution = lCol * lIntensity * atten * (NdotL * 0.95 + rimLight + 0.12);
+            finalRGB += baseColor.rgb * lightContribution + (lCol * rimLight * atten * lIntensity * 0.38);
+        }
+    }
+
+    // 3. 遠景大氣透視 (Depth Haze)：Z-Depth 越小 (越遠的巨物/背景)，越融入霧氣色調
+    if (u_mistEnabled && u_depthHaze > 0.001) {
+        float farFactor = clamp(1.0 - zDepth, 0.0, 1.0);
+        float verticalFactor = smoothstep(0.15, 0.95, uv.y) * 0.5 + 0.5;
+        float hazeAmount = farFactor * farFactor * u_depthHaze * verticalFactor * 0.85;
+        finalRGB = mix(finalRGB, u_mistColor * (u_ambientIntensity + 0.45), clamp(hazeAmount, 0.0, 0.92));
+    }
+
+    return vec4(finalRGB, alpha);
+}
+
+// 支援最高 8 層的常數索引取樣
+vec4 getLayerColor(int idx, vec2 uv) {
+    if (idx == 0) return texture(u_tex[0], uv);
+    if (idx == 1) return texture(u_tex[1], uv);
+    if (idx == 2) return texture(u_tex[2], uv);
+    if (idx == 3) return texture(u_tex[3], uv);
+    if (idx == 4) return texture(u_tex[4], uv);
+    if (idx == 5) return texture(u_tex[5], uv);
+    if (idx == 6) return texture(u_tex[6], uv);
+    if (idx == 7) return texture(u_tex[7], uv);
+    return vec4(0.0);
+}
+
+vec4 getLayerNormal(int idx, vec2 uv) {
+    if (idx == 0) return texture(u_norm[0], uv);
+    if (idx == 1) return texture(u_norm[1], uv);
+    if (idx == 2) return texture(u_norm[2], uv);
+    if (idx == 3) return texture(u_norm[3], uv);
+    if (idx == 4) return texture(u_norm[4], uv);
+    if (idx == 5) return texture(u_norm[5], uv);
+    if (idx == 6) return texture(u_norm[6], uv);
+    if (idx == 7) return texture(u_norm[7], uv);
+    return vec4(0.0);
+}
+
+void main() {
+    vec4 outColor = vec4(0.0);
+
+    // 依序從遠到近混合圖層
+    for (int i = 0; i < MAX_LAYERS; i++) {
+        if (i >= u_activeLayers) break;
+
+        // 如果雲霧指定在此圖層之下(之前)渲染，就先畫雲霧
+        if (u_mistEnabled && i == u_mistLayerIndex && !u_normalViewMode) {
+            applyMist(outColor, v_uv);
+        }
+
+        if (u_layerParams[i].x > 0.5) {
+            vec2 luv = transformLayerUV(v_uv, i);
+            if (luv.x >= 0.0 && luv.x <= 1.0 && luv.y >= 0.0 && luv.y <= 1.0) {
+                vec4 baseCol = getLayerColor(i, luv);
+                vec4 normCol = getLayerNormal(i, luv);
+                vec4 layerOut = computeLayerColor(i, baseCol, normCol, v_uv);
+
+                outColor.rgb = mix(outColor.rgb, layerOut.rgb, layerOut.a);
+                outColor.a = outColor.a + layerOut.a * (1.0 - outColor.a);
+            }
+        }
+    }
+
+    // 如果雲霧指定在所有圖層之上(最後)渲染
+    if (u_mistEnabled && u_activeLayers == u_mistLayerIndex && !u_normalViewMode) {
+        applyMist(outColor, v_uv);
+    }
+
+    fragColor = outColor;
+}`;
+
+function createShader(gl, type, source) {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+        console.error('Shader compile error:', gl.getShaderInfoLog(shader));
+        gl.deleteShader(shader);
+        return null;
+    }
+    return shader;
+}
+
+const vs = createShader(gl, gl.VERTEX_SHADER, VS_SOURCE);
+const fs = createShader(gl, gl.FRAGMENT_SHADER, FS_SOURCE);
+const program = gl.createProgram();
+gl.attachShader(program, vs);
+gl.attachShader(program, fs);
+gl.linkProgram(program);
+
+const posBuffer = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, posBuffer);
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+    -1, -1,  1, -1, -1,  1,
+    -1,  1,  1, -1,  1,  1
+]), gl.STATIC_DRAW);
+
+const posLoc = gl.getAttribLocation(program, 'a_position');
+gl.enableVertexAttribArray(posLoc);
+gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+
+function createWebGLTexture(source, isInitEmpty = false) {
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    if (!isInitEmpty) {
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+    } else {
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0,0,0,0]));
+    }
+    return tex;
+}
+
+// 建立空的防護紋理
+emptyWebGLTexture = createWebGLTexture(null, true);
+
+function applyImageToLayer(layerIndex, imgSource, isCustom = false) {
+    const layer = AppState.layers[layerIndex];
+    if (layer.texture && layer.texture !== emptyWebGLTexture) gl.deleteTexture(layer.texture);
+    if (layer.normalTexture && layer.normalTexture !== emptyWebGLTexture) gl.deleteTexture(layer.normalTexture);
+    
+    // 【修復核心】：將上傳的原圖轉換為 WebGL 紋理並綁定到圖層
+    layer.texture = createWebGLTexture(imgSource);
+    
+    // 自動生成立體法線貼圖
+    const normalCanvas = generateNormalMapFromImage(imgSource);
+    layer.normalTexture = createWebGLTexture(normalCanvas);
+    
+    // 更新圖層比例，防止人物變形
+    let w = imgSource.width || imgSource.videoWidth || 512;
+    let h = imgSource.height || imgSource.videoHeight || 512;
+    layer.aspect = w / h;
+    layer.hasCustomImage = isCustom;
+
+    renderLayersUI();
+}
+
+function initDemoScene() {
+    AppState.layers.forEach((layer, idx) => {
+        const demoCanvas = createGiantPosterDemoCanvas(layer.id);
+        applyImageToLayer(idx, demoCanvas, false);
+    });
+}
+
+/**
+ * ============================================================================
+ * UI 渲染與互動控制 (支援動態圖層增刪與排序)
+ * ============================================================================
+ */
+
+function updateMistUI() {
+    const maxLayers = AppState.layers.length;
+    const mistSlider = document.getElementById('mist-index');
+    mistSlider.max = maxLayers;
+    if (AppState.mist.renderIndex > maxLayers) AppState.mist.renderIndex = maxLayers;
+    mistSlider.value = AppState.mist.renderIndex;
+    
+    let label = '最上層';
+    if (AppState.mist.renderIndex < maxLayers) {
+        label = `${AppState.layers[AppState.mist.renderIndex].name} 之下`;
+    }
+    document.getElementById('mist-index-val').textContent = label;
+}
+
+// 渲染左側動態圖層卡片
+function renderLayersUI() {
+    const container = document.getElementById('layers-container');
+    container.innerHTML = '';
+    document.getElementById('layer-count-title').textContent = `圖層架構 (共 ${AppState.layers.length} 層)`;
+    updateMistUI();
+
+    // 反轉陣列來渲染 UI (讓陣列最末端=最前方的圖層顯示在列表頂部)
+    const reversedLayers = [...AppState.layers].map((layer, idx) => ({ layer, idx })).reverse();
+
+    reversedLayers.forEach(({ layer, idx }) => {
+        const isExpanded = AppState.expandedLayerIdx === layer.id;
+        const card = document.createElement('div');
+        card.className = `rounded-xl border transition relative ${
+            isExpanded ? 'bg-[#1f232b] border-sky-500/50 shadow-md' : 'bg-[#1a1d24] border-[#2a2f3b] hover:border-slate-600'
+        }`;
+
+        // 支援拖曳圖片直接匯入
+        card.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            card.classList.add('border-sky-400', 'bg-sky-950/30');
+        });
+        card.addEventListener('dragleave', () => {
+            card.classList.remove('border-sky-400', 'bg-sky-950/30');
+        });
+        card.addEventListener('drop', (e) => {
+            e.preventDefault();
+            card.classList.remove('border-sky-400', 'bg-sky-950/30');
+            if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                AppState.expandedLayerIdx = layer.id;
+                handleImageUpload(idx, e.dataTransfer.files[0]);
+            }
+        });
+
+        card.innerHTML = `
+            <div class="p-2 flex items-center justify-between cursor-pointer layer-header" data-id="${layer.id}">
+                <div class="flex items-center space-x-1.5 min-w-0">
+                    <button class="toggle-vis-btn p-1 rounded hover:bg-slate-700 text-slate-300 shrink-0" data-idx="${idx}" title="顯示/隱藏圖層">
+                        ${layer.visible 
+                            ? '<svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>'
+                            : '<svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path></svg>'
+                        }
+                    </button>
+                    <!-- 圖層名稱可編輯 -->
+                    <input type="text" class="layer-name-input bg-transparent border-none text-xs font-bold text-slate-200 focus:outline-none focus:ring-1 focus:ring-sky-500 rounded px-1 w-24" data-idx="${idx}" value="${layer.name}" onclick="event.stopPropagation()">
+                </div>
+                <div class="flex items-center space-x-1 shrink-0">
+                    <button class="move-layer-btn p-1 hover:bg-slate-700 rounded text-slate-400 hover:text-white disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-slate-400" data-idx="${idx}" data-dir="1" ${idx === AppState.layers.length - 1 ? 'disabled' : ''} title="上移 (推至前方)" onclick="event.stopPropagation()">
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path></svg>
+                    </button>
+                    <button class="move-layer-btn p-1 hover:bg-slate-700 rounded text-slate-400 hover:text-white disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-slate-400" data-idx="${idx}" data-dir="-1" ${idx === 0 ? 'disabled' : ''} title="下移 (退至後方)" onclick="event.stopPropagation()">
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </button>
+                    <label class="px-2 py-0.5 ml-1 bg-[#13151a] hover:bg-sky-900/40 border border-slate-600 hover:border-sky-400 rounded text-[10px] text-sky-300 cursor-pointer transition" onclick="event.stopPropagation()">
+                        <span>${layer.hasCustomImage ? '更換' : '匯入'}</span>
+                        <input type="file" accept="image/png,image/webp,image/jpeg" class="hidden layer-file-input" data-idx="${idx}">
+                    </label>
+                </div>
+            </div>
+
+            <!-- 展開後的細節參數控制區 -->
+            ${isExpanded ? `
+            <div class="px-3 pb-3 pt-1 border-t border-[#2b303c] space-y-2 text-[11px]">
+                <div class="flex items-center justify-between">
+                    <span class="text-[10px] px-1.5 py-0.5 rounded border ${layer.badgeColor}">
+                        ${layer.hasCustomImage ? '已載入圖檔' : '空白圖層'}
+                    </span>
+                    <button class="delete-layer-btn text-[10px] text-rose-400 hover:underline px-2 py-0.5 rounded hover:bg-rose-950/50" data-idx="${idx}">刪除圖層</button>
+                </div>
+
+                <div>
+                    <div class="flex justify-between text-slate-400 mb-0.5">
+                        <span>立體法線凹凸強度 (Normal)</span>
+                        <span class="text-sky-400 font-mono" id="val-norm-${idx}">${layer.normalStrength.toFixed(1)}</span>
+                    </div>
+                    <input type="range" class="w-full layer-slider" data-idx="${idx}" data-prop="normalStrength" min="0" max="5" step="0.1" value="${layer.normalStrength}">
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <div class="flex justify-between text-slate-400 mb-0.5">
+                            <span>縮放 (巨物比例)</span>
+                            <span class="text-slate-300 font-mono" id="val-scale-${idx}">${Math.round(layer.scale * 100)}%</span>
+                        </div>
+                        <input type="range" class="w-full layer-slider" data-idx="${idx}" data-prop="scale" min="0.2" max="2.5" step="0.02" value="${layer.scale}">
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-slate-400 mb-0.5">
+                            <span>景深 Z 軸位置</span>
+                            <span class="text-slate-300 font-mono" id="val-z-${idx}">${layer.zDepth.toFixed(2)}</span>
+                        </div>
+                        <input type="range" class="w-full layer-slider" data-idx="${idx}" data-prop="zDepth" min="0.0" max="1.0" step="0.02" value="${layer.zDepth}">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <div class="flex justify-between text-slate-400 mb-0.5">
+                            <span>水平 X 偏移</span>
+                            <span class="text-slate-300 font-mono" id="val-x-${idx}">${layer.offsetX.toFixed(2)}</span>
+                        </div>
+                        <input type="range" class="w-full layer-slider" data-idx="${idx}" data-prop="offsetX" min="-0.8" max="0.8" step="0.01" value="${layer.offsetX}">
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-slate-400 mb-0.5">
+                            <span>垂直 Y 偏移</span>
+                            <span class="text-slate-300 font-mono" id="val-y-${idx}">${layer.offsetY.toFixed(2)}</span>
+                        </div>
+                        <input type="range" class="w-full layer-slider" data-idx="${idx}" data-prop="offsetY" min="-0.8" max="0.8" step="0.01" value="${layer.offsetY}">
+                    </div>
+                </div>
+            </div>
+            ` : ''}
+        `;
+        container.appendChild(card);
+    });
+
+    // 綁定圖層名稱編輯
+    document.querySelectorAll('.layer-name-input').forEach(input => {
+        input.addEventListener('change', (e) => {
+            const idx = parseInt(input.dataset.idx);
+            AppState.layers[idx].name = e.target.value;
+            renderLightsUI();
+        });
+    });
+
+    // 綁定上移/下移/刪除
+    document.querySelectorAll('.move-layer-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            const idx = parseInt(btn.dataset.idx);
+            const dir = parseInt(btn.dataset.dir);
+            if (idx + dir >= 0 && idx + dir < AppState.layers.length) {
+                const temp = AppState.layers[idx];
+                AppState.layers[idx] = AppState.layers[idx + dir];
+                AppState.layers[idx + dir] = temp;
+                renderLayersUI();
+                renderLightsUI();
+            }
+        });
+    });
+
+    document.querySelectorAll('.delete-layer-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            if (AppState.layers.length <= 1) {
+                showToast('至少需要保留一個圖層！');
+                return;
+            }
+            const idx = parseInt(btn.dataset.idx);
+            const layer = AppState.layers[idx];
+            if (layer.texture && layer.texture !== emptyWebGLTexture) gl.deleteTexture(layer.texture);
+            if (layer.normalTexture && layer.normalTexture !== emptyWebGLTexture) gl.deleteTexture(layer.normalTexture);
+            
+            AppState.layers.splice(idx, 1);
+            // 燈光遮罩中的 ID 不需要特別刪除（留著也無妨，但為了乾淨可以過濾）
+            AppState.lights.forEach(lt => {
+                lt.layerMask = lt.layerMask.filter(id => id !== layer.id);
+            });
+            renderLayersUI();
+            renderLightsUI();
+        });
+    });
+
+    // 綁定展開/收合
+    document.querySelectorAll('.layer-header').forEach(header => {
+        header.addEventListener('click', () => {
+            const id = header.dataset.id;
+            AppState.expandedLayerIdx = (AppState.expandedLayerIdx === id) ? null : id;
+            renderLayersUI();
+        });
+    });
+
+    // 綁定顯示切換
+    document.querySelectorAll('.toggle-vis-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const idx = parseInt(btn.dataset.idx);
+            AppState.layers[idx].visible = !AppState.layers[idx].visible;
+            renderLayersUI();
+        });
+    });
+
+    // 綁定圖片上傳
+    document.querySelectorAll('.layer-file-input').forEach(input => {
+        input.addEventListener('change', (e) => {
+            const idx = parseInt(input.dataset.idx);
+            if (e.target.files && e.target.files[0]) {
+                AppState.expandedLayerIdx = idx;
+                handleImageUpload(idx, e.target.files[0]);
+            }
+        });
+    });
+
+    // 清空單一圖層為全透明
+    document.querySelectorAll('.clear-layer-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const idx = parseInt(btn.dataset.idx);
+            const emptyCanvas = document.createElement('canvas');
+            emptyCanvas.width = 16;
+            emptyCanvas.height = 16;
+            applyImageToLayer(idx, emptyCanvas, false);
+            showToast(`已清空「${AppState.layers[idx].name}」`);
+        });
+    });
+
+    // 綁定滑桿數值更新
+    document.querySelectorAll('.layer-slider').forEach(slider => {
+        slider.addEventListener('input', (e) => {
+            const idx = parseInt(slider.dataset.idx);
+            const prop = slider.dataset.prop;
+            const val = parseFloat(e.target.value);
+            AppState.layers[idx][prop] = val;
+
+            if (prop === 'normalStrength') document.getElementById(`val-norm-${idx}`).textContent = val.toFixed(1);
+            if (prop === 'scale') document.getElementById(`val-scale-${idx}`).textContent = `${Math.round(val * 100)}%`;
+            if (prop === 'zDepth') document.getElementById(`val-z-${idx}`).textContent = val.toFixed(2);
+            if (prop === 'offsetX') document.getElementById(`val-x-${idx}`).textContent = val.toFixed(2);
+            if (prop === 'offsetY') document.getElementById(`val-y-${idx}`).textContent = val.toFixed(2);
+        });
+    });
+}
+
+// 頂部新增圖層按鈕
+document.getElementById('btn-add-layer').addEventListener('click', () => {
+    if (AppState.layers.length >= 8) {
+        showToast('為確保渲染效能，目前最多支援 8 個圖層。');
+        return;
+    }
+    const newId = 'layer_' + Date.now();
+    AppState.layers.push({
+        id: newId,
+        name: `新圖層 ${AppState.layers.length + 1}`,
+        badgeColor: 'bg-slate-500/20 text-slate-300 border-slate-500/30',
+        visible: true,
+        opacity: 1.0,
+        scale: 1.0,
+        offsetX: 0.0,
+        offsetY: 0.0,
+        zDepth: 0.5,
+        normalStrength: 1.5,
+        texture: null,
+        normalTexture: null,
+        aspect: 1080/1620,
+        hasCustomImage: false
+    });
+    AppState.expandedLayerIdx = newId;
+    renderLayersUI();
+    renderLightsUI();
+});
+
+function handleImageUpload(layerIndex, file) {
+    const reader = new FileReader();
+    reader.onload = (event) => {
+        const img = new Image();
+        img.onload = () => {
+            applyImageToLayer(layerIndex, img, true);
+            showToast(`已匯入「${AppState.layers[layerIndex].name}」並自動生成立體法線！`);
+        };
+        img.src = event.target.result;
+    };
+    reader.readAsDataURL(file);
+}
+
+// 渲染右側「三盞獨立氛圍光源」卡片
+function renderLightsUI() {
+    const container = document.getElementById('lights-container');
+    container.innerHTML = '';
+
+    AppState.lights.forEach((light, idx) => {
+        const isSelected = light.id === AppState.selectedLightId;
+        const card = document.createElement('div');
+        card.className = `rounded-xl p-2.5 border transition ${
+            !light.enabled 
+                ? 'bg-[#14161b] border-[#222630] opacity-65'
+                : isSelected 
+                    ? 'bg-[#21252e] border-amber-500/60 shadow-lg shadow-amber-500/5' 
+                    : 'bg-[#1b1e25] border-[#2a2f3b] hover:border-slate-600'
+        }`;
+
+        card.addEventListener('click', () => {
+            if (AppState.selectedLightId !== light.id) {
+                AppState.selectedLightId = light.id;
+                renderLightsUI();
+                updateGizmos();
+            }
+        });
+
+        // 依據目前動態圖層生成獨立受光勾選按鈕 (使用 ID 判斷)
+        const layerCheckboxesHTML = AppState.layers.map((layer, lIdx) => {
+            const checked = light.layerMask.includes(layer.id);
+            return `
+                <label class="flex items-center space-x-1 px-1.5 py-0.5 rounded cursor-pointer border text-[10px] transition ${
+                    checked ? 'bg-sky-950/60 border-sky-500/40 text-sky-200' : 'bg-[#121418] border-slate-800 text-slate-500'
+                }" title="打光是否影響 ${layer.name}">
+                    <input type="checkbox" class="layer-mask-chk hidden" data-lidx="${idx}" data-layerid="${layer.id}" ${checked ? 'checked' : ''}>
+                    <span class="truncate max-w-[48px]">${layer.name}</span>
+                </label>
+            `;
+        }).join('');
+
+        card.innerHTML = `
+            <div class="flex items-center justify-between mb-2">
+                <label class="flex items-center space-x-2 cursor-pointer" onclick="event.stopPropagation()">
+                    <input type="checkbox" class="light-enable-chk w-4 h-4 rounded bg-slate-700 border-slate-600 text-amber-500 focus:ring-0" data-idx="${idx}" ${light.enabled ? 'checked' : ''}>
+                    <span class="text-xs font-bold ${light.enabled ? 'text-slate-100' : 'text-slate-500 line-through'}">${light.name}</span>
+                </label>
+                <div class="flex items-center space-x-1.5" onclick="event.stopPropagation()">
+                    <span class="text-[10px] text-slate-400 font-mono">${light.enabled ? 'ON' : 'OFF'}</span>
+                    <input type="color" class="light-color-picker" data-idx="${idx}" value="${light.color}" title="調整燈光顏色">
+                </div>
+            </div>
+
+            <!-- 7 圖層獨立受光遮罩 -->
+            <div class="bg-[#13151a] p-2 rounded-lg border border-[#262a34] mb-2" onclick="event.stopPropagation()">
+                <div class="text-[10px] text-slate-400 mb-1.5 flex justify-between">
+                    <span>指定受光圖層 (點擊切換開關)：</span>
+                </div>
+                <div class="flex flex-wrap gap-1">
+                    ${layerCheckboxesHTML}
+                </div>
+            </div>
+
+            <!-- 燈光強度、半徑與 Z 軸高度 -->
+            <div class="space-y-1.5 text-[11px]" onclick="event.stopPropagation()">
+                <div>
+                    <div class="flex justify-between text-slate-400 mb-0.5">
+                        <span>光線強度 (Intensity)</span>
+                        <span class="text-amber-400 font-mono" id="l-int-${idx}">${light.intensity.toFixed(1)}</span>
+                    </div>
+                    <input type="range" class="w-full light-slider" data-idx="${idx}" data-prop="intensity" min="0" max="5.0" step="0.1" value="${light.intensity}">
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <div class="flex justify-between text-slate-400 mb-0.5">
+                            <span>照射半徑</span>
+                            <span class="text-slate-300 font-mono" id="l-rad-${idx}">${light.radius.toFixed(2)}</span>
+                        </div>
+                        <input type="range" class="w-full light-slider" data-idx="${idx}" data-prop="radius" min="0.15" max="1.8" step="0.05" value="${light.radius}">
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-slate-400 mb-0.5" title="數值越小越偏側面輪廓逆光，越大越偏正面照亮">
+                            <span>光源 Z 高度</span>
+                            <span class="text-slate-300 font-mono" id="l-z-${idx}">${light.z.toFixed(2)}</span>
+                        </div>
+                        <input type="range" class="w-full light-slider" data-idx="${idx}" data-prop="z" min="0.03" max="0.85" step="0.02" value="${light.z}">
+                    </div>
+                </div>
+            </div>
+        `;
+        container.appendChild(card);
+    });
+
+    // 綁定獨立開關
+    document.querySelectorAll('.light-enable-chk').forEach(chk => {
+        chk.addEventListener('change', (e) => {
+            const idx = parseInt(chk.dataset.idx);
+            AppState.lights[idx].enabled = e.target.checked;
+            renderLightsUI();
+            updateGizmos();
+        });
+    });
+
+    // 綁定顏色選擇器
+    document.querySelectorAll('.light-color-picker').forEach(picker => {
+        picker.addEventListener('input', (e) => {
+            const idx = parseInt(picker.dataset.idx);
+            AppState.lights[idx].color = e.target.value;
+            updateGizmos();
+        });
+    });
+
+    // 綁定動態層級受光遮罩開關
+    document.querySelectorAll('.layer-mask-chk').forEach(chk => {
+        chk.addEventListener('change', (e) => {
+            const lIdx = parseInt(chk.dataset.lidx);
+            const layerId = chk.dataset.layerid;
+            if (e.target.checked) {
+                if (!AppState.lights[lIdx].layerMask.includes(layerId)) {
+                    AppState.lights[lIdx].layerMask.push(layerId);
+                }
+            } else {
+                AppState.lights[lIdx].layerMask = AppState.lights[lIdx].layerMask.filter(id => id !== layerId);
+            }
+            renderLightsUI();
+        });
+    });
+
+    // 綁定滑桿
+    document.querySelectorAll('.light-slider').forEach(slider => {
+        slider.addEventListener('input', (e) => {
+            const idx = parseInt(slider.dataset.idx);
+            const prop = slider.dataset.prop;
+            const val = parseFloat(e.target.value);
+            AppState.lights[idx][prop] = val;
+
+            if (prop === 'intensity') document.getElementById(`l-int-${idx}`).textContent = val.toFixed(1);
+            if (prop === 'radius') document.getElementById(`l-rad-${idx}`).textContent = val.toFixed(2);
+            if (prop === 'z') document.getElementById(`l-z-${idx}`).textContent = val.toFixed(2);
+        });
+    });
+
+    updateGizmos();
+}
+
+// 更新畫布上的光源控制點 (僅顯示已開啟的光源)
+function updateGizmos() {
+    const overlay = document.getElementById('gizmo-overlay');
+    overlay.innerHTML = '';
+    if (!AppState.showGizmos) return;
+
+    AppState.lights.forEach((light, idx) => {
+        if (!light.enabled) return;
+        const isSelected = light.id === AppState.selectedLightId;
+        const gizmo = document.createElement('div');
+        gizmo.className = `absolute -translate-x-1/2 -translate-y-1/2 rounded-full flex items-center justify-center cursor-grab active:cursor-grabbing transition-transform ${
+            isSelected ? 'w-7 h-7 scale-110 z-20' : 'w-5 h-5 opacity-85 hover:opacity-100 z-10'
+        }`;
+        gizmo.style.left = `${light.x * 100}%`;
+        gizmo.style.top = `${light.y * 100}%`;
+        gizmo.style.backgroundColor = light.color;
+        gizmo.style.boxShadow = `0 0 16px ${light.color}, 0 0 0 2px ${isSelected ? '#ffffff' : 'rgba(0,0,0,0.75)'}`;
+        gizmo.innerHTML = `<span class="text-[10px] font-bold text-black drop-shadow">${idx + 1}</span>`;
+
+        const startDrag = (e) => {
+            e.stopPropagation();
+            AppState.selectedLightId = light.id;
+            AppState.draggingLightId = light.id;
+            renderLightsUI();
+        };
+        gizmo.addEventListener('mousedown', startDrag);
+        gizmo.addEventListener('touchstart', startDrag, { passive: true });
+
+        overlay.appendChild(gizmo);
+    });
+}
+
+// 畫布互動與拖曳光點
+const stageContainer = document.getElementById('stage-container');
+
+function handlePointerMove(clientX, clientY) {
+    const rect = stageContainer.getBoundingClientRect();
+    const nx = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    const ny = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+
+    AppState.mousePos.x = (nx - 0.5) * 2;
+    AppState.mousePos.y = (ny - 0.5) * 2;
+
+    if (AppState.draggingLightId) {
+        const light = AppState.lights.find(l => l.id === AppState.draggingLightId);
+        if (light && light.enabled) {
+            light.x = nx;
+            light.y = ny;
+            updateGizmos();
+        }
+    }
+}
+
+window.addEventListener('mousemove', (e) => handlePointerMove(e.clientX, e.clientY));
+window.addEventListener('touchmove', (e) => {
+    if (e.touches.length > 0) handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
+}, { passive: true });
+
+window.addEventListener('mouseup', () => { AppState.draggingLightId = null; });
+window.addEventListener('touchend', () => { AppState.draggingLightId = null; });
+
+document.getElementById('gizmo-overlay').addEventListener('mousedown', (e) => {
+    if (e.target.id === 'gizmo-overlay' && AppState.selectedLightId) {
+        const rect = stageContainer.getBoundingClientRect();
+        const light = AppState.lights.find(l => l.id === AppState.selectedLightId);
+        if (light && light.enabled) {
+            light.x = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+            light.y = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+            AppState.draggingLightId = light.id;
+            updateGizmos();
+        }
+    }
+});
+
+// 自訂義畫布長寬與比例調整邏輯
+function updateCanvasDimensions(w, h) {
+    w = Math.max(128, Math.min(4096, Math.round(w)));
+    h = Math.max(128, Math.min(4096, Math.round(h)));
+
+    AppState.canvasWidth = w;
+    AppState.canvasHeight = h;
+    glCanvas.width = w;
+    glCanvas.height = h;
+
+    document.getElementById('input-canvas-w').value = w;
+    document.getElementById('input-canvas-h').value = h;
+    document.getElementById('canvas-res-label').textContent = `${w} × ${h}`;
+
+    // 調整預覽框比例以符合視窗
+    stageContainer.style.aspectRatio = `${w}/${h}`;
+    if (w >= h) {
+        stageContainer.style.width = '92%';
+        stageContainer.style.height = 'auto';
+        stageContainer.style.maxHeight = '86%';
+    } else {
+        stageContainer.style.height = '88%';
+        stageContainer.style.width = 'auto';
+        stageContainer.style.maxWidth = '92%';
+    }
+}
+
+document.getElementById('btn-apply-size').addEventListener('click', () => {
+    const w = parseInt(document.getElementById('input-canvas-w').value) || 1080;
+    const h = parseInt(document.getElementById('input-canvas-h').value) || 1620;
+    updateCanvasDimensions(w, h);
+    showToast(`畫布解析度已更新為 ${w} × ${h} px`);
+});
+
+document.getElementById('select-preset-size').addEventListener('change', (e) => {
+    const [w, h] = e.target.value.split('x').map(Number);
+    updateCanvasDimensions(w, h);
+    showToast(`已套用預設尺寸：${w} × ${h} px`);
+});
+
+// 環境光與前景雲霧控制項事件
+document.getElementById('ambient-color').addEventListener('input', (e) => { AppState.ambientColor = e.target.value; });
+document.getElementById('ambient-intensity').addEventListener('input', (e) => {
+    AppState.ambientIntensity = parseFloat(e.target.value);
+    document.getElementById('ambient-intensity-val').textContent = AppState.ambientIntensity.toFixed(2);
+});
+document.getElementById('rim-boost').addEventListener('input', (e) => {
+    AppState.rimBoost = parseFloat(e.target.value);
+    document.getElementById('rim-boost-val').textContent = AppState.rimBoost.toFixed(2);
+});
+
+document.getElementById('mist-enabled').addEventListener('change', (e) => { AppState.mist.enabled = e.target.checked; });
+document.getElementById('mist-color').addEventListener('input', (e) => { AppState.mist.color = e.target.value; });
+document.getElementById('mist-density').addEventListener('input', (e) => {
+    AppState.mist.density = parseFloat(e.target.value);
+    document.getElementById('mist-density-val').textContent = AppState.mist.density.toFixed(2);
+});
+document.getElementById('depth-haze').addEventListener('input', (e) => {
+    AppState.mist.depthHaze = parseFloat(e.target.value);
+    document.getElementById('depth-haze-val').textContent = AppState.mist.depthHaze.toFixed(2);
+});
+document.getElementById('mist-height').addEventListener('input', (e) => {
+    AppState.mist.height = parseFloat(e.target.value);
+    document.getElementById('mist-height-val').textContent = AppState.mist.height.toFixed(2);
+});
+document.getElementById('mist-speed').addEventListener('input', (e) => {
+    AppState.mist.speed = parseFloat(e.target.value);
+    document.getElementById('mist-speed-val').textContent = AppState.mist.speed.toFixed(2);
+});
+document.getElementById('mist-index').addEventListener('input', (e) => {
+    AppState.mist.renderIndex = parseInt(e.target.value);
+    updateMistUI();
+});
+
+// 輔助開關
+document.getElementById('toggle-gizmos').addEventListener('change', (e) => {
+    AppState.showGizmos = e.target.checked;
+    updateGizmos();
+});
+document.getElementById('toggle-parallax').addEventListener('change', (e) => { AppState.enableParallax = e.target.checked; });
+document.getElementById('toggle-normal-view').addEventListener('change', (e) => {
+    AppState.normalViewMode = e.target.checked;
+    if (e.target.checked) showToast('已切換至「自動法線貼圖檢視模式」');
+});
+
+document.getElementById('btn-reset-demo').addEventListener('click', () => {
+    initDemoScene();
+    showToast('已載入「巨物景深海報」7圖層示範場景');
+});
+
+// 輸出自訂義解析度 PNG (純淨 WebGL 畫布，不含任何控制點)
+document.getElementById('btn-export').addEventListener('click', () => {
+    renderFrame();
+    const link = document.createElement('a');
+    link.download = `GiantDepthPoster_${AppState.canvasWidth}x${AppState.canvasHeight}_${Date.now()}.png`;
+    link.href = glCanvas.toDataURL('image/png');
+    link.click();
+    showToast(`已成功輸出 ${AppState.canvasWidth} × ${AppState.canvasHeight} px 高畫質 PNG！`);
+});
+
+/**
+ * ============================================================================
+ * WebGL 主渲染迴圈
+ * ============================================================================
+ */
+function renderFrame() {
+    if (!gl) return;
+
+    gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+
+    gl.useProgram(program);
+
+    const targetX = AppState.enableParallax ? AppState.mousePos.x : 0;
+    const targetY = AppState.enableParallax ? AppState.mousePos.y : 0;
+    AppState.smoothMouse.x += (targetX - AppState.smoothMouse.x) * 0.08;
+    AppState.smoothMouse.y += (targetY - AppState.smoothMouse.y) * 0.08;
+
+    const numLayers = AppState.layers.length;
+    const maxLayers = 8; // Shader 寫死的上限
+    const texUnits = [];
+    const normUnits = [];
+
+    // 動態綁定紋理，不足 8 層的部分綁定空的透明紋理防錯
+    for (let i = 0; i < maxLayers; i++) {
+        const layer = AppState.layers[i];
+        const tex = (layer && layer.texture) ? layer.texture : emptyWebGLTexture;
+        const norm = (layer && layer.normalTexture) ? layer.normalTexture : emptyWebGLTexture;
+
+        const texUnit = i * 2;
+        const normUnit = i * 2 + 1;
+
+        gl.activeTexture(gl.TEXTURE0 + texUnit);
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        texUnits.push(texUnit);
+
+        gl.activeTexture(gl.TEXTURE0 + normUnit);
+        gl.bindTexture(gl.TEXTURE_2D, norm);
+        normUnits.push(normUnit);
+    }
+
+    gl.uniform1iv(gl.getUniformLocation(program, 'u_tex'), new Int32Array(texUnits));
+    gl.uniform1iv(gl.getUniformLocation(program, 'u_norm'), new Int32Array(normUnits));
+
+    // 傳遞動態圖層數量與雲霧插入點
+    gl.uniform1i(gl.getUniformLocation(program, 'u_activeLayers'), numLayers);
+    gl.uniform1i(gl.getUniformLocation(program, 'u_mistLayerIndex'), AppState.mist.renderIndex);
+
+    const layerParams = new Float32Array(maxLayers * 4);
+    const layerTransform = new Float32Array(maxLayers * 4);
+    for (let i = 0; i < maxLayers; i++) {
+        if (i < numLayers) {
+            const l = AppState.layers[i];
+            layerParams[i * 4 + 0] = l.visible ? 1.0 : 0.0;
+            layerParams[i * 4 + 1] = l.opacity;
+            layerParams[i * 4 + 2] = l.scale;
+            layerParams[i * 4 + 3] = l.normalStrength;
+
+            layerTransform[i * 4 + 0] = l.offsetX;
+            layerTransform[i * 4 + 1] = l.offsetY;
+            layerTransform[i * 4 + 2] = l.zDepth;
+            layerTransform[i * 4 + 3] = l.aspect;
+        } else {
+            layerParams[i * 4 + 0] = 0.0; // visible = false
+        }
+    }
+    gl.uniform4fv(gl.getUniformLocation(program, 'u_layerParams'), layerParams);
+    gl.uniform4fv(gl.getUniformLocation(program, 'u_layerTransform'), layerTransform);
+
+    // 全域與前景雲霧參數
+    const elapsedSeconds = (performance.now() - AppState.startTime) / 1000.0;
+    gl.uniform1f(gl.getUniformLocation(program, 'u_time'), elapsedSeconds);
+    gl.uniform1f(gl.getUniformLocation(program, 'u_canvasAspect'), glCanvas.width / glCanvas.height);
+    gl.uniform2f(gl.getUniformLocation(program, 'u_parallaxOffset'), AppState.smoothMouse.x, AppState.smoothMouse.y);
+    gl.uniform3fv(gl.getUniformLocation(program, 'u_ambientColor'), hexToRgb(AppState.ambientColor));
+    gl.uniform1f(gl.getUniformLocation(program, 'u_ambientIntensity'), AppState.ambientIntensity);
+    gl.uniform1f(gl.getUniformLocation(program, 'u_rimBoost'), AppState.rimBoost);
+    gl.uniform1i(gl.getUniformLocation(program, 'u_normalViewMode'), AppState.normalViewMode ? 1 : 0);
+
+    gl.uniform1i(gl.getUniformLocation(program, 'u_mistEnabled'), AppState.mist.enabled ? 1 : 0);
+    gl.uniform3fv(gl.getUniformLocation(program, 'u_mistColor'), hexToRgb(AppState.mist.color));
+    gl.uniform1f(gl.getUniformLocation(program, 'u_mistDensity'), AppState.mist.density);
+    gl.uniform1f(gl.getUniformLocation(program, 'u_depthHaze'), AppState.mist.depthHaze);
+    gl.uniform1f(gl.getUniformLocation(program, 'u_mistHeight'), AppState.mist.height);
+    gl.uniform1f(gl.getUniformLocation(program, 'u_mistSpeed'), AppState.mist.speed);
+
+    // 3 盞獨立氛圍光源與 3x7 受光遮罩
+    const numLights = 3;
+    const lightPos = new Float32Array(numLights * 3);
+    const lightColor = new Float32Array(numLights * 3);
+    const lightParams = new Float32Array(numLights * 3);
+    const lightMasks = new Float32Array(numLights * maxLayers);
+
+    for (let i = 0; i < numLights; i++) {
+        const lt = AppState.lights[i];
+        const rgb = hexToRgb(lt.color);
+
+        lightPos[i * 3 + 0] = lt.x;
+        lightPos[i * 3 + 1] = lt.y;
+        lightPos[i * 3 + 2] = lt.z;
+
+        lightColor[i * 3 + 0] = rgb[0];
+        lightColor[i * 3 + 1] = rgb[1];
+        lightColor[i * 3 + 2] = rgb[2];
+
+        lightParams[i * 3 + 0] = lt.intensity;
+        lightParams[i * 3 + 1] = lt.radius;
+        lightParams[i * 3 + 2] = lt.enabled ? 1.0 : 0.0;
+
+        for (let j = 0; j < maxLayers; j++) {
+            if (j < numLayers) {
+                // 比對 ID 是否存在於遮罩陣列中
+                lightMasks[i * maxLayers + j] = lt.layerMask.includes(AppState.layers[j].id) ? 1.0 : 0.0;
+            } else {
+                lightMasks[i * maxLayers + j] = 0.0;
+            }
+        }
+    }
+
+    gl.uniform3fv(gl.getUniformLocation(program, 'u_lightPos'), lightPos);
+    gl.uniform3fv(gl.getUniformLocation(program, 'u_lightColor'), lightColor);
+    gl.uniform3fv(gl.getUniformLocation(program, 'u_lightParams'), lightParams);
+    gl.uniform1fv(gl.getUniformLocation(program, 'u_lightMasks'), lightMasks);
+
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+}
+
+function animationLoop() {
+    renderFrame();
+    requestAnimationFrame(animationLoop);
+}
+
+window.onload = () => {
+    updateCanvasDimensions(AppState.canvasWidth, AppState.canvasHeight);
+    initDemoScene();
+    renderLightsUI();
+    animationLoop();
+};
+</script>
+</body>
+</html>
