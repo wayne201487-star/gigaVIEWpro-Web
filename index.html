@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>2D Multi-Layer Atmospheric Lighting Studio</title>
+    <title>2D Multi-Layer Atmospheric Lighting Studio — 8K Ultra HD Pro</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,7 +30,6 @@
             user-select: none;
         }
 
-        /* 強制限制所有 SVG 圖示尺寸，防止失控放大 */
         svg {
             width: 16px;
             height: 16px;
@@ -41,7 +40,6 @@
             flex-shrink: 0;
         }
 
-        /* 主框架佈局 */
         .app-root {
             display: flex;
             flex-direction: column;
@@ -51,7 +49,6 @@
             background: radial-gradient(circle at 50% 30%, #111827 0%, #070a10 100%);
         }
 
-        /* 頂部工具列 */
         .top-navbar {
             display: flex;
             align-items: center;
@@ -66,7 +63,6 @@
             z-index: 30;
         }
 
-        /* 主工作區 */
         .workspace-body {
             display: flex;
             flex: 1;
@@ -75,15 +71,14 @@
             position: relative;
         }
 
-        /* 桌面版三欄佈局 / 手機版上下佈局 */
         @media (min-width: 1024px) {
             .workspace-body {
                 flex-direction: row;
             }
             .side-column {
-                width: 340px;
-                min-width: 320px;
-                max-width: 360px;
+                width: 348px;
+                min-width: 325px;
+                max-width: 368px;
                 height: 100%;
                 display: flex !important;
                 flex-direction: column;
@@ -115,8 +110,8 @@
             }
             .stage-column {
                 width: 100%;
-                height: 46dvh;
-                min-height: 230px;
+                height: 45dvh;
+                min-height: 225px;
                 flex-shrink: 0;
                 display: flex;
                 flex-direction: column;
@@ -143,7 +138,6 @@
             }
         }
 
-        /* 滾動區域 */
         .panel-scroll {
             flex: 1;
             overflow-y: auto;
@@ -162,7 +156,6 @@
             border-radius: 999px;
         }
 
-        /* 畫布舞台 */
         .canvas-wrapper {
             flex: 1;
             position: relative;
@@ -207,7 +200,6 @@
             overflow: hidden;
         }
 
-        /* 光源拖曳控制點 */
         .light-gizmo {
             position: absolute;
             width: 34px;
@@ -240,7 +232,6 @@
             opacity: 0.65;
         }
 
-        /* 自訂滑桿樣式 */
         input[type="range"] {
             -webkit-appearance: none;
             appearance: none;
@@ -268,7 +259,6 @@
             background: #7dd3fc;
         }
 
-        /* 顏色選擇器 */
         input[type="color"] {
             -webkit-appearance: none;
             border: 1px solid rgba(148, 163, 184, 0.4);
@@ -288,23 +278,21 @@
             border-radius: 5px;
         }
 
-        /* 彈窗遮罩 */
         .modal-backdrop {
             position: fixed;
             inset: 0;
-            background: rgba(2, 6, 23, 0.82);
+            background: rgba(2, 6, 23, 0.84);
             backdrop-filter: blur(6px);
             display: none;
             align-items: center;
             justify-content: center;
-            padding: 16px;
+            padding: 14px;
             z-index: 60;
         }
         .modal-backdrop.open {
             display: flex;
         }
 
-        /* 提示訊息 Toast */
         #toast-box {
             position: fixed;
             bottom: 20px;
@@ -335,7 +323,7 @@
     <!-- 頂部導覽列 -->
     <header class="top-navbar">
         <div class="flex items-center gap-2 min-w-0">
-            <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-md flex-shrink-0">
+            <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-500 via-sky-500 to-indigo-600 flex items-center justify-center shadow-md flex-shrink-0">
                 <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
                     <polyline points="2 17 12 22 22 17"></polyline>
@@ -343,53 +331,49 @@
                 </svg>
             </div>
             <div class="truncate">
-                <h1 id="ui-app-title" class="text-sm sm:text-base font-bold text-slate-100 truncate">2D 多圖層動態氛圍打光工作坊</h1>
-                <p id="ui-app-sub" class="text-[10px] text-slate-400 hidden sm:block">WebGL 自動法線推算 × 多光源遮罩 × 層間雲霧</p>
+                <div class="flex items-center gap-1.5">
+                    <h1 id="ui-app-title" class="text-sm sm:text-base font-bold text-slate-100 truncate">2D 多圖層動態氛圍打光工作坊</h1>
+                    <span class="px-1.5 py-0.5 text-[10px] font-extrabold rounded bg-amber-500/20 border border-amber-400/50 text-amber-300 flex-shrink-0">8K PRO</span>
+                </div>
+                <p id="ui-app-sub" class="text-[10px] text-slate-400 hidden sm:block">WebGL 8K 無損輸出 × 高精細法線推算 × 多光源遮罩</p>
             </div>
         </div>
 
         <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
-            <!-- 語言切換 -->
             <button id="btn-lang" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-sky-300 transition cursor-pointer">
                 🌐 EN
             </button>
 
-            <!-- 重置範例 -->
             <button id="btn-reset-demo" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition cursor-pointer hidden sm:inline-flex items-center gap-1">
                 <span id="ui-btn-demo">載入範例</span>
             </button>
 
-            <!-- 匯出 PNG -->
             <button id="btn-open-export" type="button" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-400 hover:to-indigo-400 text-xs font-bold text-white shadow-md transition cursor-pointer flex items-center gap-1.5">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                     <polyline points="7 10 12 15 17 10"></polyline>
                     <line x1="12" y1="15" x2="12" y2="3"></line>
                 </svg>
-                <span id="ui-btn-export">匯出 PNG</span>
+                <span id="ui-btn-export">超高畫質輸出</span>
             </button>
         </div>
     </header>
 
     <!-- 主工作區 -->
     <div class="workspace-body">
-        <!-- 中央預覽舞台 (手機版在上方，桌面版在中間) -->
+        <!-- 中央預覽舞台 -->
         <main class="stage-column order-1 lg:order-2">
-            <!-- 舞台上方快捷控制列 -->
             <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 bg-slate-900/90 border-b border-slate-800 text-xs">
                 <div class="flex items-center gap-1.5">
-                    <!-- 鎖定光源 -->
                     <button id="btn-lock-lights" type="button" class="px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium transition cursor-pointer flex items-center gap-1">
                         <span id="icon-lock">🔓</span>
                         <span id="ui-btn-lock">光源可拖曳</span>
                     </button>
 
-                    <!-- 顯示/隱藏光點 -->
                     <button id="btn-toggle-gizmos" type="button" class="px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium transition cursor-pointer">
-                        <span id="ui-btn-gizmo">顯示光點</span>
+                        <span id="ui-btn-gizmo">隱藏光點</span>
                     </button>
 
-                    <!-- 法線預覽模式 -->
                     <button id="btn-normal-view" type="button" class="px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium transition cursor-pointer">
                         <span id="ui-btn-normal">法線圖</span>
                     </button>
@@ -403,7 +387,6 @@
                 </div>
             </div>
 
-            <!-- WebGL 畫布容器 -->
             <div id="canvas-wrapper" class="canvas-wrapper">
                 <div id="canvas-frame" class="canvas-frame">
                     <canvas id="gl-canvas"></canvas>
@@ -415,29 +398,81 @@
         <!-- 手機版分頁切換列 -->
         <nav class="mobile-tab-bar order-2 lg:hidden">
             <button type="button" data-tab="layers" class="mob-tab flex-1 text-xs font-bold text-sky-400 border-b-2 border-sky-400 bg-slate-800/50 cursor-pointer">
-                <span id="ui-tab-layers">🥞 圖層 & 雲霧</span>
+                <span id="ui-tab-layers">🥞 圖層 & 8K畫布</span>
             </button>
             <button type="button" data-tab="lights" class="mob-tab flex-1 text-xs font-semibold text-slate-400 border-b-2 border-transparent cursor-pointer">
                 <span id="ui-tab-lights">💡 氛圍光源 (3盞)</span>
             </button>
         </nav>
 
-        <!-- 左側面板：圖層管理 & 層間雲霧 -->
+        <!-- 左側面板：圖層管理 & 8K 畫布設定 -->
         <aside id="panel-left" class="side-column side-left mobile-active order-3 lg:order-1">
             <div class="panel-scroll space-y-4">
                 <!-- 圖層列表區 -->
                 <section class="bg-slate-900/80 border border-slate-800 rounded-xl p-3">
-                    <div class="flex items-center justify-between mb-2.5">
+                    <div class="flex items-center justify-between mb-2">
                         <div>
                             <h2 id="ui-sec-layers" class="text-xs font-bold uppercase tracking-wider text-slate-200">圖層堆疊 (由下至上)</h2>
-                            <p id="ui-sec-layers-sub" class="text-[10px] text-slate-400">支援透明 PNG，自動推算 3D 邊緣法線</p>
+                            <p id="ui-sec-layers-sub" class="text-[10px] text-slate-400">保留原圖像素尺寸，即時推算 3D 法線</p>
                         </div>
                         <button id="btn-add-layer" type="button" class="px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold shadow transition cursor-pointer">
                             <span id="ui-btn-add-layer">+ 新增圖層</span>
                         </button>
                     </div>
 
+                    <!-- 法線精細度即時切換 -->
+                    <div class="flex items-center justify-between gap-2 mb-2.5 px-2 py-1.5 rounded-lg bg-slate-950/80 border border-slate-800 text-[11px]">
+                        <span id="ui-norm-prec-label" class="text-slate-400">法線運算精度：</span>
+                        <select id="normal-precision-select" class="bg-slate-800 border border-slate-700 rounded px-2 py-0.5 text-sky-300 font-semibold outline-none cursor-pointer">
+                            <option value="360">360px (即時流暢)</option>
+                            <option value="1024">1024px (高精細細節)</option>
+                            <option value="1600">1600px (8K 印刷超精細)</option>
+                        </select>
+                    </div>
+
                     <div id="layer-list-container" class="space-y-2.5"></div>
+                </section>
+
+                <!-- 畫布比例與 8K 超高畫質設定 -->
+                <section class="bg-slate-900/80 border border-slate-800 rounded-xl p-3 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h2 id="ui-sec-canvas" class="text-xs font-bold uppercase tracking-wider text-slate-200">畫布尺寸 & 8K 無損設定</h2>
+                        <span id="val-canvas-ratio" class="text-[11px] font-mono text-sky-400 bg-slate-950 px-2 py-0.5 rounded border border-slate-800">2:3</span>
+                    </div>
+
+                    <!-- 裝置 GPU 上限提示 -->
+                    <div class="flex items-center justify-between text-[10px] px-2 py-1 rounded bg-slate-950 border border-slate-800 text-slate-400">
+                        <span id="ui-gpu-cap-label">目前裝置 GPU 安全上限：</span>
+                        <span id="val-gpu-cap" class="font-mono font-bold text-amber-300">8192 × 8192 px</span>
+                    </div>
+
+                    <!-- 自訂寬高輸入與橫直互換 -->
+                    <div class="grid grid-cols-12 gap-1.5 items-end text-[11px]">
+                        <div class="col-span-5">
+                            <label id="ui-canvas-w" class="block text-[10px] text-slate-400 mb-0.5">畫布寬度 (W)</label>
+                            <input id="canvas-width-input" type="number" min="256" max="8192" value="1080" class="w-full px-2 py-1 rounded bg-slate-800 border border-slate-700 focus:border-sky-500 text-white font-mono outline-none">
+                        </div>
+                        <div class="col-span-2 flex justify-center">
+                            <button id="btn-swap-aspect" type="button" title="橫直互換" class="w-full py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold cursor-pointer">⇄</button>
+                        </div>
+                        <div class="col-span-5">
+                            <label id="ui-canvas-h" class="block text-[10px] text-slate-400 mb-0.5">畫布高度 (H)</label>
+                            <input id="canvas-height-input" type="number" min="256" max="8192" value="1620" class="w-full px-2 py-1 rounded bg-slate-800 border border-slate-700 focus:border-sky-500 text-white font-mono outline-none">
+                        </div>
+                    </div>
+
+                    <!-- 1:1 原圖無損像素對齊按鈕 -->
+                    <button id="btn-match-native-pixels" type="button" class="w-full py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-[11px] font-bold text-amber-200 transition cursor-pointer">
+                        <span id="ui-btn-match-native">📐 1:1 鎖定匯入原圖真實像素</span>
+                    </button>
+
+                    <!-- 常用比例與解析度預設鈕 -->
+                    <div class="grid grid-cols-4 gap-1.5 text-[10px]">
+                        <button type="button" data-aspect="1080,1620" class="aspect-preset py-1.5 rounded bg-sky-600/30 border border-sky-500 text-sky-200 font-semibold cursor-pointer">2:3 標準</button>
+                        <button type="button" data-aspect="2480,3508" class="aspect-preset py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 cursor-pointer">A4 印刷</button>
+                        <button type="button" data-aspect="3840,2160" class="aspect-preset py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 cursor-pointer">4K 橫幅</button>
+                        <button type="button" data-aspect="4961,7016" class="aspect-preset py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 cursor-pointer">B4 海報</button>
+                    </div>
                 </section>
 
                 <!-- 層間動態雲霧區 -->
@@ -481,48 +516,12 @@
                         </div>
                     </div>
                 </section>
-
-                <!-- 畫布比例設定 -->
-                <section class="bg-slate-900/80 border border-slate-800 rounded-xl p-3 space-y-2.5">
-                    <div class="flex items-center justify-between">
-                        <h2 id="ui-sec-canvas" class="text-xs font-bold uppercase tracking-wider text-slate-200">畫布比例 & 自訂尺寸</h2>
-                        <span id="val-canvas-ratio" class="text-[11px] font-mono text-sky-400 bg-slate-950 px-2 py-0.5 rounded border border-slate-800">2:3</span>
-                    </div>
-
-                    <!-- 自訂寬高輸入與快捷操作 -->
-                    <div class="grid grid-cols-12 gap-1.5 items-end text-[11px]">
-                        <div class="col-span-5">
-                            <label id="ui-canvas-w" class="block text-[10px] text-slate-400 mb-0.5">自訂寬度 (W)</label>
-                            <input id="canvas-width-input" type="number" min="256" max="4096" value="1080" class="w-full px-2 py-1 rounded bg-slate-800 border border-slate-700 focus:border-sky-500 text-white font-mono outline-none">
-                        </div>
-                        <div class="col-span-2 flex justify-center">
-                            <button id="btn-swap-aspect" type="button" title="橫直互換" class="w-full py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold cursor-pointer">⇄</button>
-                        </div>
-                        <div class="col-span-5">
-                            <label id="ui-canvas-h" class="block text-[10px] text-slate-400 mb-0.5">自訂高度 (H)</label>
-                            <input id="canvas-height-input" type="number" min="256" max="4096" value="1620" class="w-full px-2 py-1 rounded bg-slate-800 border border-slate-700 focus:border-sky-500 text-white font-mono outline-none">
-                        </div>
-                    </div>
-
-                    <button id="btn-match-layer-aspect" type="button" class="w-full py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-medium text-sky-300 transition cursor-pointer">
-                        <span id="ui-btn-match-layer">✨ 符合目前圖層原始比例</span>
-                    </button>
-
-                    <!-- 常用比例預設鈕 -->
-                    <div class="grid grid-cols-4 gap-1.5 text-[11px]">
-                        <button type="button" data-aspect="1080,1620" class="aspect-preset py-1.5 rounded bg-sky-600/30 border border-sky-500 text-sky-200 font-semibold cursor-pointer">2:3 海報</button>
-                        <button type="button" data-aspect="1080,1920" class="aspect-preset py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 cursor-pointer">9:16 限動</button>
-                        <button type="button" data-aspect="1920,1080" class="aspect-preset py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 cursor-pointer">16:9 寬屏</button>
-                        <button type="button" data-aspect="1440,1440" class="aspect-preset py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 cursor-pointer">1:1 方形</button>
-                    </div>
-                </section>
             </div>
         </aside>
 
         <!-- 右側面板：環境光 & 三盞獨立遮罩光源 -->
         <aside id="panel-right" class="side-column side-right order-4 lg:order-3">
             <div class="panel-scroll space-y-3">
-                <!-- 全局環境底光 -->
                 <section class="bg-slate-900/80 border border-slate-800 rounded-xl p-3 space-y-2">
                     <div class="flex items-center justify-between">
                         <h2 id="ui-sec-ambient" class="text-xs font-bold uppercase tracking-wider text-slate-200">全局環境底光</h2>
@@ -537,7 +536,6 @@
                     </div>
                 </section>
 
-                <!-- 三盞動態點光源列表 -->
                 <div id="lights-container" class="space-y-3"></div>
             </div>
         </aside>
@@ -547,33 +545,79 @@
 <!-- 隱藏的圖片檔案選擇器 -->
 <input id="hidden-file-input" type="file" accept="image/png,image/webp,image/jpeg" class="hidden">
 
-<!-- 高解析度匯出與手機存圖預覽彈窗 -->
+<!-- 8K 超高畫質無 UI 輸出彈窗 -->
 <div id="export-modal" class="modal-backdrop">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-4 shadow-2xl space-y-3">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-4 shadow-2xl space-y-3 max-h-[94dvh] overflow-y-auto">
         <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
-            <h3 id="ui-modal-title" class="text-sm font-bold text-white">高解析度無 UI 輸出</h3>
+            <div class="flex items-center gap-2">
+                <h3 id="ui-modal-title" class="text-sm font-bold text-white">超高畫質無 UI 輸出 (4K / 8K)</h3>
+                <span id="badge-modal-max" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/40">MAX 8192px</span>
+            </div>
             <button id="btn-close-export" type="button" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer">✕</button>
         </div>
 
-        <div class="grid grid-cols-2 gap-2 text-xs">
+        <!-- 快捷解析度倍率與原圖對齊按鈕 -->
+        <div class="grid grid-cols-4 gap-1.5 text-[11px]">
+            <button id="btn-exp-native" type="button" class="py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 font-bold cursor-pointer">
+                1:1 原圖像素
+            </button>
+            <button type="button" data-exp-long="2048" class="exp-scale-preset py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium cursor-pointer">
+                2K (2048px)
+            </button>
+            <button type="button" data-exp-long="4096" class="exp-scale-preset py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium cursor-pointer">
+                4K (4096px)
+            </button>
+            <button id="btn-exp-8k" type="button" data-exp-long="8192" class="exp-scale-preset py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sky-300 font-bold cursor-pointer">
+                8K (8192px)
+            </button>
+        </div>
+
+        <!-- 自訂寬高與檔案格式 -->
+        <div class="grid grid-cols-3 gap-2 text-xs">
             <div>
-                <label id="ui-exp-w" class="block text-slate-400 mb-1">輸出寬度 (px)</label>
-                <input id="export-width" type="number" min="256" max="4096" value="1080" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-white font-mono">
+                <label id="ui-exp-w" class="block text-[11px] text-slate-400 mb-1">輸出寬度 (px)</label>
+                <input id="export-width" type="number" min="256" max="8192" value="1080" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-white font-mono">
             </div>
             <div>
-                <label id="ui-exp-h" class="block text-slate-400 mb-1">輸出高度 (px)</label>
-                <input id="export-height" type="number" min="256" max="4096" value="1620" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-white font-mono">
+                <label id="ui-exp-h" class="block text-[11px] text-slate-400 mb-1">輸出高度 (px)</label>
+                <input id="export-height" type="number" min="256" max="8192" value="1620" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-white font-mono">
+            </div>
+            <div>
+                <label id="ui-exp-fmt" class="block text-[11px] text-slate-400 mb-1">檔案格式</label>
+                <select id="export-format" class="w-full px-2 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-white font-semibold outline-none cursor-pointer">
+                    <option value="image/png">PNG (無損透明)</option>
+                    <option value="image/jpeg">JPG (95% 輕量)</option>
+                </select>
             </div>
         </div>
+
+        <!-- 匯出時自動升級超精細法線開關 -->
+        <label class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-950/90 border border-slate-800 text-xs cursor-pointer">
+            <div>
+                <span id="ui-exp-ultra-norm" class="font-semibold text-sky-300">✨ 匯出時自動啟用超精細法線 (1280px)</span>
+                <p id="ui-exp-ultra-norm-sub" class="text-[10px] text-slate-400">確保 4K/8K 輸出時髮絲與衣褶邊緣光銳利不模糊</p>
+            </div>
+            <input id="chk-export-ultra-normal" type="checkbox" checked class="w-4 h-4 accent-sky-500 rounded cursor-pointer">
+        </label>
+
+        <!-- 超過 4K 的記憶體提醒 -->
+        <p id="ui-8k-warning" class="hidden text-[11px] text-amber-300 bg-amber-950/50 border border-amber-500/30 rounded-lg px-2.5 py-1.5">
+            ⚠️ 輸出超過 4096px 時，算圖與壓縮需約 1～3 秒，請稍候勿關閉視窗。
+        </p>
 
         <button id="btn-render-export" type="button" class="w-full py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shadow cursor-pointer">
             <span id="ui-btn-rerender">重新算圖並生成預覽</span>
         </button>
 
-        <!-- 成品預覽圖容器 (支援手機長按儲存相簿) -->
-        <div class="bg-slate-950 border border-slate-800 rounded-xl p-2 flex flex-col items-center justify-center">
-            <img id="export-preview-img" alt="Exported Artwork" class="max-h-60 w-auto rounded-lg shadow-lg object-contain">
-            <p id="ui-mobile-save-tip" class="text-[11px] text-amber-300 mt-2 text-center font-medium">
+        <!-- 成品預覽圖容器 -->
+        <div class="relative bg-slate-950 border border-slate-800 rounded-xl p-2 flex flex-col items-center justify-center min-h-[160px]">
+            <div id="export-loading-overlay" class="hidden absolute inset-0 bg-slate-950/85 rounded-xl flex flex-col items-center justify-center gap-2 z-10">
+                <div class="w-7 h-7 border-2 border-sky-400 border-t-transparent rounded-full animate-spin"></div>
+                <span id="ui-export-rendering" class="text-xs font-semibold text-sky-300">正在算圖與編碼超高畫質影像...</span>
+            </div>
+            <img id="export-preview-img" alt="Exported Artwork" class="max-h-56 w-auto rounded-lg shadow-lg object-contain">
+            <div id="export-meta-info" class="text-[11px] font-mono text-slate-400 mt-1.5">1080 × 1620 px</div>
+            <p id="ui-mobile-save-tip" class="text-[11px] text-amber-300 mt-1 text-center font-medium">
                 📱 手機用戶請「長按上方圖片」即可直接存入相簿！
             </p>
         </div>
@@ -583,13 +627,12 @@
                 <span id="ui-btn-share">系統分享 / 存圖</span>
             </button>
             <a id="btn-download-link" download="2d-lighting-art.png" class="flex-1 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold text-center cursor-pointer">
-                <span id="ui-btn-dl">下載 PNG 檔案</span>
+                <span id="ui-btn-dl">下載檔案</span>
             </a>
         </div>
     </div>
 </div>
 
-<!-- 浮動提示訊息 -->
 <div id="toast-box"></div>
 
 <script>
@@ -602,10 +645,10 @@
     const I18N = {
         zh: {
             appTitle: '2D 多圖層動態氛圍打光工作坊',
-            appSub: 'WebGL 自動法線推算 × 多光源遮罩 × 層間雲霧',
+            appSub: 'WebGL 8K 無損輸出 × 高精細法線推算 × 多光源遮罩',
             langBtn: '🌐 EN',
             btnDemo: '載入範例',
-            btnExport: '匯出 PNG',
+            btnExport: '超高畫質輸出',
             lockOff: '光源可拖曳',
             lockOn: '光源已鎖定',
             gizmoShow: '顯示光點',
@@ -613,21 +656,22 @@
             normalBtn: '法線圖',
             hintOrbit: '拖曳空白處轉動視角・雙擊回正',
             btnCenter: '回正視角',
-            tabLayers: '🥞 圖層 & 雲霧',
+            tabLayers: '🥞 圖層 & 8K畫布',
             tabLights: '💡 氛圍光源 (3盞)',
             secLayers: '圖層堆疊 (由下至上)',
-            secLayersSub: '支援透明 PNG，自動推算 3D 邊緣法線',
+            secLayersSub: '保留原圖像素尺寸，即時推算 3D 法線',
             btnAddLayer: '+ 新增圖層',
+            normPrecLabel: '法線運算精度：',
+            secCanvas: '畫布尺寸 & 8K 無損設定',
+            gpuCapLabel: '目前裝置 GPU 安全上限：',
+            canvasW: '畫布寬度 (W)',
+            canvasH: '畫布高度 (H)',
+            btnMatchNative: '📐 1:1 鎖定匯入原圖真實像素',
             secMist: '層間動態雲霧 & 景深霧化',
             mistZ: '穿插圖層位置',
             mistDensity: '雲霧濃度',
             mistSpeed: '流動速度',
             mistHaze: '遠景大氣透視',
-            secCanvas: '畫布比例 & 自訂尺寸',
-            canvasW: '自訂寬度 (W)',
-            canvasH: '自訂高度 (H)',
-            btnMatchLayer: '✨ 符合目前圖層原始比例',
-            toastMatchedLayer: '已將畫布調整為圖層比例：',
             secAmbient: '全局環境底光',
             ambientInt: '底光亮度',
             btnImport: '匯入 PNG',
@@ -643,27 +687,34 @@
             lightTargets: '照亮目標圖層：',
             defaultLayers: ['遠景天空與月光', '巨物背景剪影', '前景主角立繪', '前景漂浮光塵', '新增圖層 5', '新增圖層 6', '新增圖層 7', '新增圖層 8'],
             defaultLights: ['主暖光 Key', '冷色輪廓逆光 Rim', '頂部氛圍光 Top'],
-            modalTitle: '高解析度無 UI 輸出',
+            modalTitle: '超高畫質無 UI 輸出 (4K / 8K)',
             expW: '輸出寬度 (px)',
             expH: '輸出高度 (px)',
+            expFmt: '檔案格式',
+            expUltraNorm: '✨ 匯出時自動啟用超精細法線 (1280px)',
+            expUltraNormSub: '確保 4K/8K 輸出時髮絲與衣褶邊緣光銳利不模糊',
+            warn8k: '⚠️ 輸出超過 4096px 時，算圖與壓縮需約 1～3 秒，請稍候勿關閉視窗。',
             btnRerender: '重新算圖並生成預覽',
+            expRendering: '正在算圖與編碼超高畫質影像...',
             mobileSaveTip: '📱 手機用戶請「長按上方圖片」即可直接存入相簿！',
             btnShare: '系統分享 / 存圖',
-            btnDl: '下載 PNG 檔案',
-            toastImported: '已匯入圖層並生成 3D 法線：',
+            btnDl: '下載高畫質檔案',
+            toastImported: '已無損匯入原圖：',
+            toastNativeMatched: '已 1:1 對齊原圖尺寸：',
             toastMaxLayers: '最多支援 8 個圖層',
             toastMinLayers: '至少需保留 1 個圖層',
             toastDemoLoaded: '已重新載入多圖層範例場景',
-            toastExportReady: '高解析度成品已算圖完成！',
+            toastExportReady: '超高畫質成品已算圖完成！',
+            toastNormUpdated: '已重新計算所有圖層法線精度：',
             toastLocked: '光源已鎖定，拖曳畫布僅會轉動視角',
             toastUnlocked: '光源已解鎖，可直接拖曳發光圓點'
         },
         en: {
             appTitle: '2D Multi-Layer Lighting Studio',
-            appSub: 'WebGL Auto-Normal Map × Masked Lights × Z-Mist',
+            appSub: 'WebGL 8K Lossless Export × Ultra-Fine Normals × Z-Mist',
             langBtn: '🌐 繁中',
             btnDemo: 'Load Demo',
-            btnExport: 'Export PNG',
+            btnExport: 'Ultra HD Export',
             lockOff: 'Lights Unlocked',
             lockOn: 'Lights Locked',
             gizmoShow: 'Show Gizmos',
@@ -671,21 +722,22 @@
             normalBtn: 'Normal Map',
             hintOrbit: 'Drag empty area to orbit 2.5D view • Double-click to reset',
             btnCenter: 'Reset View',
-            tabLayers: '🥞 Layers & Mist',
+            tabLayers: '🥞 Layers & 8K',
             tabLights: '💡 Lights (3)',
             secLayers: 'Layer Stack (Bottom to Top)',
-            secLayersSub: 'Transparent PNGs with real-time 3D normal generation',
+            secLayersSub: 'Full native resolution retained with real-time 3D normals',
             btnAddLayer: '+ Add Layer',
+            normPrecLabel: 'Normal Precision:',
+            secCanvas: 'Canvas & 8K Lossless Setup',
+            gpuCapLabel: 'Device GPU Safe Limit:',
+            canvasW: 'Canvas Width (W)',
+            canvasH: 'Canvas Height (H)',
+            btnMatchNative: '📐 1:1 Lock to Imported Native Pixels',
             secMist: 'Interleaved Mist & Depth Haze',
             mistZ: 'Mist Z-Slot',
             mistDensity: 'Mist Density',
             mistSpeed: 'Flow Speed',
             mistHaze: 'Depth Haze',
-            secCanvas: 'Canvas Ratio & Custom Size',
-            canvasW: 'Custom Width (W)',
-            canvasH: 'Custom Height (H)',
-            btnMatchLayer: '✨ Match Top Layer Aspect',
-            toastMatchedLayer: 'Canvas aspect matched to layer: ',
             secAmbient: 'Global Ambient Light',
             ambientInt: 'Ambient Intensity',
             btnImport: 'Import PNG',
@@ -701,30 +753,42 @@
             lightTargets: 'Illuminated Layers:',
             defaultLayers: ['Far Sky & Moon', 'Colossal Silhouette', 'Hero Character', 'Foreground Embers', 'Layer 5', 'Layer 6', 'Layer 7', 'Layer 8'],
             defaultLights: ['Warm Key Light', 'Cool Rim Backlight', 'Top Zen Light'],
-            modalTitle: 'High-Res Clean Export',
+            modalTitle: 'Ultra HD Clean Export (4K / 8K)',
             expW: 'Export Width (px)',
             expH: 'Export Height (px)',
+            expFmt: 'Format',
+            expUltraNorm: '✨ Auto Ultra-Fine Normals on Export (1280px)',
+            expUltraNormSub: 'Keeps hair strands & rim lights razor-sharp at 4K/8K',
+            warn8k: '⚠️ Exports above 4096px take ~1–3s to encode. Please wait.',
             btnRerender: 'Re-Render Preview',
+            expRendering: 'Rendering & encoding Ultra HD image...',
             mobileSaveTip: '📱 On mobile, long-press the image above to Save to Photos!',
             btnShare: 'System Share / Save',
-            btnDl: 'Download PNG',
-            toastImported: 'Imported & generated 3D normals: ',
+            btnDl: 'Download High-Res File',
+            toastImported: 'Imported lossless image: ',
+            toastNativeMatched: 'Matched 1:1 native pixels: ',
             toastMaxLayers: 'Maximum 8 layers supported',
             toastMinLayers: 'At least 1 layer is required',
             toastDemoLoaded: 'Demo multi-layer scene restored',
-            toastExportReady: 'High-res PNG rendered!',
+            toastExportReady: 'Ultra HD render completed!',
+            toastNormUpdated: 'Recalculated normals at: ',
             toastLocked: 'Lights locked — drag canvas safely to orbit view',
             toastUnlocked: 'Lights unlocked — drag glowing gizmos to move'
         }
     };
 
     const userLang = (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+    const isMobileDevice = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+        (navigator.maxTouchPoints > 1 && window.innerWidth < 1024);
 
     /* =====================================================================
        2. 應用程式全域狀態
        ===================================================================== */
     const AppState = {
         lang: userLang,
+        isMobile: isMobileDevice,
+        maxExportDim: 4096,
+        normalPrecision: 360,
         canvasWidth: 1080,
         canvasHeight: 1620,
         lightsLocked: false,
@@ -794,7 +858,7 @@
         box.textContent = msg;
         box.classList.add('show');
         clearTimeout(box._timer);
-        box._timer = setTimeout(() => box.classList.remove('show'), 2600);
+        box._timer = setTimeout(() => box.classList.remove('show'), 2700);
     }
 
     function hexToRgbNorm(hex) {
@@ -808,7 +872,7 @@
     }
 
     /* =====================================================================
-       3. WebGL2 初始化與 GLSL 著色器 (100% 相容手機與桌面 GPU)
+       3. WebGL2 初始化與硬體上限偵測
        ===================================================================== */
     const canvas = document.getElementById('gl-canvas');
     const gl = canvas.getContext('webgl2', {
@@ -822,6 +886,27 @@
         document.getElementById('canvas-wrapper').innerHTML =
             '<div class="p-6 text-center text-rose-300 bg-slate-900 rounded-xl border border-rose-500/40 max-w-sm">您的瀏覽器不支援 WebGL2，請使用新版 Chrome、Safari 或 Edge 開啟。</div>';
         throw new Error('WebGL2 not supported');
+    }
+
+    // 偵測顯示卡硬體支援上限，電腦端解放至 8192px (8K)，手機端安全鎖定在 4096px 防閃退
+    const gpuMaxRB = gl.getParameter(gl.MAX_RENDERBUFFER_SIZE) || 4096;
+    const gpuMaxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 4096;
+    const hwCap = Math.min(gpuMaxRB, gpuMaxTex);
+    AppState.maxExportDim = AppState.isMobile ? Math.min(4096, hwCap) : Math.min(8192, hwCap);
+
+    function applyHardwareCapsToUI() {
+        const cap = AppState.maxExportDim;
+        document.getElementById('val-gpu-cap').textContent = `${cap} × ${cap} px`;
+        document.getElementById('badge-modal-max').textContent = `MAX ${cap}px`;
+        ['canvas-width-input', 'canvas-height-input', 'export-width', 'export-height'].forEach(id => {
+            document.getElementById(id).max = cap;
+        });
+        const btn8k = document.getElementById('btn-exp-8k');
+        if (cap < 8192) {
+            btn8k.disabled = true;
+            btn8k.classList.add('opacity-40', 'cursor-not-allowed');
+            btn8k.title = `Device GPU limit: ${cap}px`;
+        }
     }
 
     const VS_SOURCE = `#version 300 es
@@ -847,15 +932,13 @@
     uniform vec3 u_ambientColor;
     uniform float u_ambientIntensity;
 
-    // 3 盞獨立光源
     uniform vec3 u_lightColor[3];
-    uniform vec4 u_lightPos[3];     // x, y, z, intensity
-    uniform vec2 u_lightProps[3];   // x=radius, y=enabled(0/1)
+    uniform vec4 u_lightPos[3];
+    uniform vec2 u_lightProps[3];
     uniform float u_lightMask0[8];
     uniform float u_lightMask1[8];
     uniform float u_lightMask2[8];
 
-    // 雲霧參數
     uniform bool u_mistEnabled;
     uniform int u_mistZIndex;
     uniform vec3 u_mistColor;
@@ -863,7 +946,6 @@
     uniform float u_mistSpeed;
     uniform float u_mistHaze;
 
-    // 8 個獨立材質槽位 (使用 textureLod 確保所有 iOS / Android GPU 相容)
     uniform sampler2D u_tex0;
     uniform sampler2D u_tex1;
     uniform sampler2D u_tex2;
@@ -882,9 +964,7 @@
     uniform sampler2D u_norm6;
     uniform sampler2D u_norm7;
 
-    // x=visible(0/1), y=bumpStrength, z=scale, w=rotation(rad)
     uniform vec4 u_layerParams[8];
-    // x=offsetX, y=offsetY, z=zDepth(0..1), w=layerAspect
     uniform vec4 u_layerTransform[8];
 
     vec4 sampleBaseTex(int idx, vec2 uv) {
@@ -915,7 +995,6 @@
         return u_lightMask2[layerIdx];
     }
 
-    // FBM 碎形噪音生成動態雲霧
     float hash21(vec2 p) {
         p = fract(p * vec2(123.34, 456.21));
         p += dot(p, p + 45.32);
@@ -953,7 +1032,6 @@
         float verticalGrad = smoothstep(1.0, 0.05, uv.y + heightBias);
         float alpha = clamp(cloud * verticalGrad * u_mistDensity * 1.15, 0.0, 0.92);
 
-        // 雲霧受到開啟光源的微弱染色
         vec3 litMist = u_mistColor * (0.65 + u_ambientIntensity * 0.5);
         for (int l = 0; l < 3; l++) {
             if (u_lightProps[l].y > 0.5) {
@@ -976,13 +1054,11 @@
         vec2 parallax = u_parallaxOffset * (zDepth - 0.4) * 0.085;
         vec2 p = uv - 0.5 - offset - parallax;
 
-        // 轉入等比例物理空間進行無變形旋轉
         p.x *= u_canvasAspect;
         float c = cos(rot);
         float s = sin(rot);
         p = vec2(c * p.x + s * p.y, -s * p.x + c * p.y);
 
-        // 保持圖片原始長寬比 (Contain / Fit)
         if (layerAspect > u_canvasAspect) {
             p.x /= u_canvasAspect;
             p.y *= (layerAspect / u_canvasAspect);
@@ -998,7 +1074,6 @@
         vec3 accumRGB = vec3(0.0);
         float accumA = 0.0;
 
-        // 雲霧在最底層 (zIndex == 0)
         if (u_mistEnabled && u_mistZIndex == 0 && !u_normalViewMode) {
             vec4 m = evalMist(v_uv, 0.0);
             accumRGB = m.rgb * m.a;
@@ -1018,7 +1093,6 @@
                         float rot = u_layerParams[i].w;
                         float rc = cos(rot);
                         float rs = sin(rot);
-                        // 同步旋轉法線方向，確保旋轉後打光高光依然精準
                         vec2 rotNxy = vec2(rc * normSample.x - rs * normSample.y, rs * normSample.x + rc * normSample.y);
                         vec3 N = normalize(vec3(rotNxy.x * bump, rotNxy.y * bump, max(0.15, normSample.z)));
 
@@ -1030,10 +1104,8 @@
                             vec3 surfPos = vec3((v_uv.x - 0.5) * u_canvasAspect, v_uv.y - 0.5, (zDepth - 0.5) * 0.4);
                             vec3 V = vec3(0.0, 0.0, 1.0);
 
-                            // 環境底光
                             vec3 totalLight = u_ambientColor * u_ambientIntensity;
 
-                            // 疊加 3 盞獨立光源
                             for (int l = 0; l < 3; l++) {
                                 if (u_lightProps[l].y > 0.5 && getLightMask(l, i) > 0.5) {
                                     vec3 lPos = vec3((u_lightPos[l].x - 0.5) * u_canvasAspect, u_lightPos[l].y - 0.5, u_lightPos[l].z);
@@ -1044,7 +1116,6 @@
                                     float rad = max(0.08, u_lightProps[l].x);
                                     float att = pow(clamp(1.0 - dist / rad, 0.0, 1.0), 1.65);
 
-                                    // 漫反射 + 邊緣輪廓高光 (Rim + Specular)
                                     float diff = max(dot(N, L), 0.0);
                                     vec3 H = normalize(L + V);
                                     float spec = pow(max(dot(N, H), 0.0), 22.0) * 0.45;
@@ -1056,14 +1127,12 @@
 
                             litCol = baseCol.rgb * totalLight;
 
-                            // 遠景大氣透視 (Depth Haze)：景深 Z 越低（越遠），越融入霧色
                             if (u_mistEnabled && u_mistHaze > 0.001) {
                                 float farFactor = clamp((1.0 - zDepth) * u_mistHaze * 0.85, 0.0, 0.85);
                                 litCol = mix(litCol, u_mistColor * (0.7 + u_ambientIntensity * 0.4), farFactor);
                             }
                         }
 
-                        // Porter-Duff Source-Over 預乘 Alpha 混色
                         float a = baseCol.a;
                         accumRGB = litCol * a + accumRGB * (1.0 - a);
                         accumA = a + accumA * (1.0 - a);
@@ -1071,7 +1140,6 @@
                 }
             }
 
-            // 在第 i+1 層後方插入動態雲霧
             if (u_mistEnabled && u_mistZIndex == (i + 1) && !u_normalViewMode) {
                 vec4 m = evalMist(v_uv, float(i) * 0.04);
                 accumRGB = m.rgb * m.a + accumRGB * (1.0 - m.a);
@@ -1100,12 +1168,8 @@
     gl.attachShader(program, vs);
     gl.attachShader(program, fs);
     gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-        console.error('Program link error:', gl.getProgramInfoLog(program));
-    }
     gl.useProgram(program);
 
-    // 全螢幕四邊形緩衝區
     const quadVBO = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, quadVBO);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
@@ -1115,7 +1179,6 @@
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 
-    // 快取所有 Uniform 位置以達到 60fps 零開銷渲染
     const uniforms = {
         u_time: gl.getUniformLocation(program, 'u_time'),
         u_canvasAspect: gl.getUniformLocation(program, 'u_canvasAspect'),
@@ -1149,7 +1212,7 @@
     }
 
     /* =====================================================================
-       4. 圖片處理與純 JS 高斯模糊法線圖推算 (支援 iOS Safari)
+       4. 高速滑動視窗高斯模糊 & 高精細法線推算引擎
        ===================================================================== */
     function createWebGLTexture(source) {
         const tex = gl.createTexture();
@@ -1163,50 +1226,54 @@
         return tex;
     }
 
-    // 快速分離式盒狀模糊 (3次疊代近似高斯模糊，不依賴 iOS Safari 不支援的 ctx.filter)
-    function blurFloatField(src, w, h, radius) {
-        const tmp = new Float32Array(w * h);
+    // O(W*H) 滑動視窗盒狀模糊（3次疊代近似高斯），即使在 1600px 高精細模式下也僅需十幾毫秒
+    function blurFloatFieldFast(src, w, h, radius) {
         const dst = new Float32Array(src);
+        if (radius <= 0 || w <= 1 || h <= 1) return dst;
+        const tmp = new Float32Array(w * h);
+        const rx = Math.min(radius, w - 1);
+        const ry = Math.min(radius, h - 1);
+
         for (let pass = 0; pass < 3; pass++) {
-            // 水平模糊
+            // 水平滑動總和
             for (let y = 0; y < h; y++) {
                 const row = y * w;
-                for (let x = 0; x < w; x++) {
-                    let sum = 0;
-                    let cnt = 0;
-                    const x0 = Math.max(0, x - radius);
-                    const x1 = Math.min(w - 1, x + radius);
-                    for (let ix = x0; ix <= x1; ix++) {
-                        sum += dst[row + ix];
-                        cnt++;
-                    }
-                    tmp[row + x] = sum / cnt;
+                let sum = 0;
+                for (let i = 0; i <= rx; i++) sum += dst[row + i];
+                tmp[row] = sum / (rx + 1);
+                for (let x = 1; x < w; x++) {
+                    const addIdx = x + rx;
+                    const remIdx = x - rx - 1;
+                    if (addIdx < w) sum += dst[row + addIdx];
+                    if (remIdx >= 0) sum -= dst[row + remIdx];
+                    const left = x - rx > 0 ? x - rx : 0;
+                    const right = x + rx < w - 1 ? x + rx : w - 1;
+                    tmp[row + x] = sum / (right - left + 1);
                 }
             }
-            // 垂直模糊
+            // 垂直滑動總和
             for (let x = 0; x < w; x++) {
-                for (let y = 0; y < h; y++) {
-                    let sum = 0;
-                    let cnt = 0;
-                    const y0 = Math.max(0, y - radius);
-                    const y1 = Math.min(h - 1, y + radius);
-                    for (let iy = y0; iy <= y1; iy++) {
-                        sum += tmp[iy * w + x];
-                        cnt++;
-                    }
-                    dst[y * w + x] = sum / cnt;
+                let sum = 0;
+                for (let i = 0; i <= ry; i++) sum += tmp[i * w + x];
+                dst[x] = sum / (ry + 1);
+                for (let y = 1; y < h; y++) {
+                    const addIdx = y + ry;
+                    const remIdx = y - ry - 1;
+                    if (addIdx < h) sum += tmp[addIdx * w + x];
+                    if (remIdx >= 0) sum -= tmp[remIdx * w + x];
+                    const top = y - ry > 0 ? y - ry : 0;
+                    const bottom = y + ry < h - 1 ? y + ry : h - 1;
+                    dst[y * w + x] = sum / (bottom - top + 1);
                 }
             }
         }
         return dst;
     }
 
-    function generateNormalMapCanvas(imgSource) {
-        // 限制法線計算尺寸以兼顧手機速度與邊緣平滑度
-        const maxDim = 360;
+    function generateNormalMapCanvas(imgSource, targetMaxDim = AppState.normalPrecision) {
         const origW = imgSource.naturalWidth || imgSource.width || 256;
         const origH = imgSource.naturalHeight || imgSource.height || 256;
-        const ratio = Math.min(1, maxDim / Math.max(origW, origH));
+        const ratio = Math.min(1, targetMaxDim / Math.max(origW, origH));
         const w = Math.max(16, Math.round(origW * ratio));
         const h = Math.max(16, Math.round(origH * ratio));
 
@@ -1226,16 +1293,16 @@
             const b = data[i * 4 + 2] / 255;
             const a = data[i * 4 + 3] / 255;
             const lum = r * 0.299 + g * 0.587 + b * 0.114;
-            // 結合透明邊緣輪廓與內部明暗浮雕
             heightField[i] = a * (0.72 + lum * 0.28);
         }
 
-        const blurRadius = Math.max(2, Math.round(Math.min(w, h) * 0.022));
-        const smoothH = blurFloatField(heightField, w, h, blurRadius);
+        const blurRadius = Math.max(2, Math.round(Math.min(w, h) * 0.020));
+        const smoothH = blurFloatFieldFast(heightField, w, h, blurRadius);
 
         const outData = ctx.createImageData(w, h);
         const out = outData.data;
-        const strength = 4.2;
+        // 根據解析度動態微調梯度強度，確保高解析法線的邊緣光斜率一致
+        const strength = 4.2 * (w / 360);
 
         for (let y = 0; y < h; y++) {
             const ym = Math.max(0, y - 1);
@@ -1268,22 +1335,38 @@
         return off;
     }
 
-    function applyImageToLayer(layer, imgSource, thumbUrl) {
+    function applyImageToLayer(layer, imgSource, thumbUrl, isCustomUpload = false) {
         if (layer.texture) gl.deleteTexture(layer.texture);
         if (layer.normalTexture) gl.deleteTexture(layer.normalTexture);
 
         const w = imgSource.naturalWidth || imgSource.width || 512;
         const h = imgSource.naturalHeight || imgSource.height || 512;
+        layer.origWidth = w;
+        layer.origHeight = h;
         layer.aspect = w / h;
-        layer.texture = createWebGLTexture(imgSource);
+        layer.sourceImage = imgSource;
+        if (isCustomUpload) layer.isImported = true;
 
-        const normCanvas = generateNormalMapCanvas(imgSource);
+        layer.texture = createWebGLTexture(imgSource);
+        const normCanvas = generateNormalMapCanvas(imgSource, AppState.normalPrecision);
         layer.normalTexture = createWebGLTexture(normCanvas);
+        layer.currentNormalDim = AppState.normalPrecision;
         layer.thumbUrl = thumbUrl || normCanvas.toDataURL('image/png');
     }
 
+    function rebuildAllNormals(targetDim) {
+        AppState.layers.forEach(layer => {
+            if (!layer.sourceImage) return;
+            if (layer.currentNormalDim === targetDim && layer.normalTexture) return;
+            if (layer.normalTexture) gl.deleteTexture(layer.normalTexture);
+            const normCanvas = generateNormalMapCanvas(layer.sourceImage, targetDim);
+            layer.normalTexture = createWebGLTexture(normCanvas);
+            layer.currentNormalDim = targetDim;
+        });
+    }
+
     /* =====================================================================
-       5. 內建多圖層範例場景生成器 (開啟即有完整氛圍圖)
+       5. 內建多圖層範例場景生成器
        ===================================================================== */
     function createDemoLayerCanvas(type) {
         const c = document.createElement('canvas');
@@ -1292,7 +1375,6 @@
         const ctx = c.getContext('2d');
 
         if (type === 0) {
-            // 遠景夜空與滿月
             const grad = ctx.createLinearGradient(0, 0, 0, 1080);
             grad.addColorStop(0, '#070b19');
             grad.addColorStop(0.55, '#13203c');
@@ -1300,7 +1382,6 @@
             ctx.fillStyle = grad;
             ctx.fillRect(0, 0, 720, 1080);
 
-            // 滿月
             const moonGrad = ctx.createRadialGradient(500, 260, 10, 500, 260, 130);
             moonGrad.addColorStop(0, '#f8fafc');
             moonGrad.addColorStop(0.65, '#bae6fd');
@@ -1310,7 +1391,6 @@
             ctx.arc(500, 260, 130, 0, Math.PI * 2);
             ctx.fill();
 
-            // 遠山輪廓
             ctx.fillStyle = '#0f172a';
             ctx.beginPath();
             ctx.moveTo(0, 760);
@@ -1323,7 +1403,6 @@
             ctx.closePath();
             ctx.fill();
         } else if (type === 1) {
-            // 巨物古代神像/巨石剪影
             const g = ctx.createLinearGradient(200, 180, 520, 960);
             g.addColorStop(0, '#334155');
             g.addColorStop(1, '#0f172a');
@@ -1339,15 +1418,12 @@
             ctx.closePath();
             ctx.fill();
 
-            // 巨物發光核心紋路
             ctx.fillStyle = '#38bdf8';
             ctx.beginPath();
             ctx.arc(360, 330, 18, 0, Math.PI * 2);
             ctx.fill();
         } else if (type === 2) {
-            // 前景旅人與披風立繪
             ctx.fillStyle = '#1e293b';
-            // 懸崖岩石
             ctx.beginPath();
             ctx.moveTo(0, 860);
             ctx.quadraticCurveTo(220, 810, 410, 910);
@@ -1356,7 +1432,6 @@
             ctx.closePath();
             ctx.fill();
 
-            // 旅人斗篷
             const cloak = ctx.createLinearGradient(160, 560, 320, 880);
             cloak.addColorStop(0, '#475569');
             cloak.addColorStop(1, '#0f172a');
@@ -1369,13 +1444,11 @@
             ctx.closePath();
             ctx.fill();
 
-            // 頭部與兜帽
             ctx.fillStyle = '#334155';
             ctx.beginPath();
             ctx.arc(248, 568, 30, 0, Math.PI * 2);
             ctx.fill();
 
-            // 手持法杖
             ctx.strokeStyle = '#94a3b8';
             ctx.lineWidth = 7;
             ctx.beginPath();
@@ -1388,7 +1461,6 @@
             ctx.arc(308, 512, 13, 0, Math.PI * 2);
             ctx.fill();
         } else {
-            // 前景漂浮光塵
             const sparks = [
                 [120, 320, 9], [580, 410, 11], [190, 740, 7],
                 [530, 790, 12], [420, 220, 6], [620, 620, 8]
@@ -1425,6 +1497,7 @@
                 id: p.id,
                 name: t('defaultLayers')[p.idx] || `Layer ${p.idx + 1}`,
                 customName: false,
+                isImported: false,
                 visible: true,
                 scale: p.scale,
                 rotation: 0,
@@ -1432,13 +1505,17 @@
                 offsetY: 0,
                 bump: p.bump,
                 zDepth: p.zDepth,
+                origWidth: 720,
+                origHeight: 1080,
                 aspect: 720 / 1080,
+                sourceImage: null,
                 texture: null,
                 normalTexture: null,
+                currentNormalDim: 360,
                 thumbUrl: ''
             };
             const demoCanvas = createDemoLayerCanvas(p.idx);
-            applyImageToLayer(layer, demoCanvas, demoCanvas.toDataURL('image/png'));
+            applyImageToLayer(layer, demoCanvas, demoCanvas.toDataURL('image/png'), false);
             return layer;
         });
 
@@ -1453,7 +1530,6 @@
         const container = document.getElementById('layer-list-container');
         container.innerHTML = '';
 
-        // 同步更新雲霧穿插滑桿最大值
         const mistSlider = document.getElementById('mist-z');
         mistSlider.max = AppState.layers.length;
         if (AppState.mist.zIndex > AppState.layers.length) {
@@ -1462,7 +1538,6 @@
             document.getElementById('val-mist-z').textContent = AppState.mist.zIndex;
         }
 
-        // UI 由上往下顯示最上層圖層 (符合繪圖軟體習慣)
         for (let i = AppState.layers.length - 1; i >= 0; i--) {
             const layer = AppState.layers[i];
             const card = document.createElement('div');
@@ -1471,27 +1546,25 @@
 
             card.innerHTML = `
                 <div class="flex items-center gap-2">
-                    <!-- 縮圖預覽 -->
                     <div class="w-10 h-10 rounded-lg bg-slate-950 border border-slate-700 overflow-hidden flex-shrink-0 flex items-center justify-center">
                         <img src="${layer.thumbUrl}" alt="" class="w-full h-full object-contain">
                     </div>
 
-                    <!-- 圖層名稱與排序 -->
                     <div class="flex-1 min-w-0">
                         <div class="flex items-center gap-1">
                             <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-900 text-sky-400">#${i + 1}</span>
                             <input type="text" value="${layer.name}" class="layer-name-input w-full bg-transparent text-xs font-semibold text-slate-100 focus:bg-slate-900 focus:px-1.5 rounded outline-none truncate">
                         </div>
-                        <div class="flex items-center gap-1 mt-1">
+                        <div class="flex items-center flex-wrap gap-1 mt-1">
                             <button type="button" class="btn-import-img px-2 py-0.5 rounded bg-sky-600/30 hover:bg-sky-600/50 border border-sky-500/40 text-[10px] font-semibold text-sky-200 cursor-pointer">
                                 📂 ${t('btnImport')}
                             </button>
+                            <span class="text-[9px] font-mono text-slate-400 bg-slate-900/90 px-1.5 py-0.5 rounded">${layer.origWidth}×${layer.origHeight}</span>
                             <button type="button" class="btn-move-up px-1.5 py-0.5 rounded bg-slate-700/70 hover:bg-slate-600 text-[10px] text-slate-200 cursor-pointer" title="上移">↑</button>
                             <button type="button" class="btn-move-down px-1.5 py-0.5 rounded bg-slate-700/70 hover:bg-slate-600 text-[10px] text-slate-200 cursor-pointer" title="下移">↓</button>
                         </div>
                     </div>
 
-                    <!-- 顯示切換與刪除 -->
                     <div class="flex flex-col items-end gap-1">
                         <button type="button" class="btn-toggle-vis px-1.5 py-1 rounded bg-slate-900 hover:bg-slate-700 text-xs cursor-pointer">
                             ${layer.visible ? '👁️' : '🚫'}
@@ -1502,7 +1575,6 @@
                     </div>
                 </div>
 
-                <!-- 幾何與法線參數滑桿 -->
                 <div class="grid grid-cols-3 gap-2 mt-2.5 text-[10px]">
                     <div>
                         <div class="flex justify-between text-slate-400 mb-0.5"><span>${t('layerScale')}</span><span class="font-mono text-slate-200">${layer.scale.toFixed(2)}</span></div>
@@ -1534,7 +1606,6 @@
                 </div>
             `;
 
-            // 綁定事件
             card.querySelector('.layer-name-input').addEventListener('input', (e) => {
                 layer.name = e.target.value;
                 layer.customName = true;
@@ -1548,7 +1619,6 @@
                 fi.click();
             });
 
-            // 支援直接拖曳圖片檔案到該圖層卡片上匯入
             card.addEventListener('dragover', (e) => {
                 e.preventDefault();
                 card.classList.add('border-sky-400');
@@ -1804,7 +1874,6 @@
         });
     }
 
-    // 畫布空白處拖曳＝安全轉動 2.5D 景深視差（絕不誤觸移動光源）
     const canvasWrapper = document.getElementById('canvas-wrapper');
     canvasWrapper.addEventListener('pointerdown', (e) => {
         if (activeDragLightIdx !== -1) return;
@@ -1830,7 +1899,7 @@
     });
 
     /* =====================================================================
-       8. 檔案上傳與雙語切換綁定
+       8. 檔案上傳、1:1 原圖像素對齊與雙語切換
        ===================================================================== */
     function loadImageFileToLayer(file, layerId) {
         const layer = AppState.layers.find(l => l.id === layerId);
@@ -1839,13 +1908,13 @@
         reader.onload = (ev) => {
             const img = new Image();
             img.onload = () => {
-                applyImageToLayer(layer, img, ev.target.result);
+                applyImageToLayer(layer, img, ev.target.result, true);
                 if (!layer.customName) {
                     layer.name = file.name.replace(/\.[^/.]+$/, '');
                 }
                 renderLayerListUI();
                 renderLightsUI();
-                showToast(t('toastImported') + layer.name);
+                showToast(`${t('toastImported')}${layer.name} (${layer.origWidth}×${layer.origHeight})`);
             };
             img.src = ev.target.result;
         };
@@ -1870,6 +1939,7 @@
             id: newId,
             name: t('defaultLayers')[idx] || `Layer ${idx + 1}`,
             customName: false,
+            isImported: false,
             visible: true,
             scale: 1.0,
             rotation: 0,
@@ -1877,28 +1947,37 @@
             offsetY: 0,
             bump: 1.1,
             zDepth: Math.min(1.0, 0.2 + idx * 0.14),
+            origWidth: 512,
+            origHeight: 512,
             aspect: 1.0,
+            sourceImage: null,
             texture: null,
             normalTexture: null,
+            currentNormalDim: AppState.normalPrecision,
             thumbUrl: ''
         };
-        // 建立透明空白初始畫布
         const blank = document.createElement('canvas');
-        blank.width = 256;
-        blank.height = 256;
+        blank.width = 512;
+        blank.height = 512;
         const bctx = blank.getContext('2d');
         bctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
-        bctx.setLineDash([8, 6]);
-        bctx.strokeRect(16, 16, 224, 224);
-        applyImageToLayer(newLayer, blank, blank.toDataURL('image/png'));
+        bctx.setLineDash([12, 8]);
+        bctx.strokeRect(24, 24, 464, 464);
+        applyImageToLayer(newLayer, blank, blank.toDataURL('image/png'), false);
 
         AppState.layers.push(newLayer);
-        // 預設讓主光與逆光也照亮新圖層
         AppState.lights[0].targetLayerIds.push(newId);
         AppState.lights[1].targetLayerIds.push(newId);
 
         renderLayerListUI();
         renderLightsUI();
+    });
+
+    // 法線運算精度即時切換
+    document.getElementById('normal-precision-select').addEventListener('change', (e) => {
+        AppState.normalPrecision = parseInt(e.target.value, 10) || 360;
+        rebuildAllNormals(AppState.normalPrecision);
+        showToast(`${t('toastNormUpdated')}${AppState.normalPrecision}px`);
     });
 
     // 雲霧與環境光控制
@@ -1957,7 +2036,6 @@
         showToast(t('toastDemoLoaded'));
     });
 
-    // 計算最大公因數以顯示簡化比例標籤
     function formatAspectLabel(w, h) {
         const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));
         const d = gcd(Math.round(w), Math.round(h));
@@ -1967,10 +2045,19 @@
         return `${(w / h).toFixed(2)} : 1`;
     }
 
-    // 統一更新畫布比例與自訂尺寸
+    function update8kWarningVisibility(w, h) {
+        const warnEl = document.getElementById('ui-8k-warning');
+        if (Math.max(w, h) > 4096) {
+            warnEl.classList.remove('hidden');
+        } else {
+            warnEl.classList.add('hidden');
+        }
+    }
+
     function setCanvasDimensions(rawW, rawH, syncInputs = true) {
-        const w = Math.min(4096, Math.max(256, Math.round(rawW) || 1080));
-        const h = Math.min(4096, Math.max(256, Math.round(rawH) || 1620));
+        const cap = AppState.maxExportDim;
+        const w = Math.min(cap, Math.max(256, Math.round(rawW) || 1080));
+        const h = Math.min(cap, Math.max(256, Math.round(rawH) || 1620));
         AppState.canvasWidth = w;
         AppState.canvasHeight = h;
 
@@ -1981,12 +2068,12 @@
         document.getElementById('export-width').value = w;
         document.getElementById('export-height').value = h;
         document.getElementById('val-canvas-ratio').textContent = formatAspectLabel(w, h);
+        update8kWarningVisibility(w, h);
 
-        // 同步比對常用比例按鈕高亮狀態
         const currentRatio = w / h;
         document.querySelectorAll('.aspect-preset').forEach(btn => {
             const [pw, ph] = btn.dataset.aspect.split(',').map(Number);
-            const isMatch = Math.abs(currentRatio - pw / ph) < 0.01;
+            const isMatch = Math.abs(currentRatio - pw / ph) < 0.01 && Math.abs(w - pw) < 20;
             btn.className = isMatch
                 ? 'aspect-preset py-1.5 rounded bg-sky-600/30 border border-sky-500 text-sky-200 font-semibold cursor-pointer'
                 : 'aspect-preset py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 cursor-pointer';
@@ -1995,7 +2082,32 @@
         resizeViewport();
     }
 
-    // 畫布比例預設按鈕
+    // 1:1 鎖定匯入原圖真實像素
+    function matchNativeLayerPixels() {
+        const importedVisible = [...AppState.layers].reverse().find(l => l.visible && l.isImported);
+        const fallbackLayer = [...AppState.layers].reverse().find(l => l.visible) || AppState.layers[AppState.layers.length - 1];
+        const target = importedVisible || fallbackLayer;
+        if (!target) return;
+
+        let targetW = target.origWidth || 1080;
+        let targetH = target.origHeight || 1620;
+        const cap = AppState.maxExportDim;
+
+        if (Math.max(targetW, targetH) > cap) {
+            const scale = cap / Math.max(targetW, targetH);
+            targetW = Math.round(targetW * scale);
+            targetH = Math.round(targetH * scale);
+        }
+
+        setCanvasDimensions(targetW, targetH, true);
+        showToast(`${t('toastNativeMatched')}${target.name} (${targetW}×${targetH} px)`);
+        return { w: targetW, h: targetH };
+    }
+
+    document.getElementById('btn-match-native-pixels').addEventListener('click', () => {
+        matchNativeLayerPixels();
+    });
+
     document.querySelectorAll('.aspect-preset').forEach(btn => {
         btn.addEventListener('click', () => {
             const [w, h] = btn.dataset.aspect.split(',').map(Number);
@@ -2003,7 +2115,6 @@
         });
     });
 
-    // 自訂寬高即時輸入
     const canvasWInput = document.getElementById('canvas-width-input');
     const canvasHInput = document.getElementById('canvas-height-input');
 
@@ -2023,26 +2134,8 @@
         setCanvasDimensions(AppState.canvasWidth, parseInt(e.target.value, 10), true);
     });
 
-    // 橫直互換按鈕
     document.getElementById('btn-swap-aspect').addEventListener('click', () => {
         setCanvasDimensions(AppState.canvasHeight, AppState.canvasWidth, true);
-    });
-
-    // 一鍵符合目前最上層可見圖層的原始長寬比
-    document.getElementById('btn-match-layer-aspect').addEventListener('click', () => {
-        const targetLayer = [...AppState.layers].reverse().find(l => l.visible) || AppState.layers[AppState.layers.length - 1];
-        if (!targetLayer || !targetLayer.aspect) return;
-        const baseLongEdge = 1440;
-        let newW, newH;
-        if (targetLayer.aspect >= 1) {
-            newW = baseLongEdge;
-            newH = Math.round(baseLongEdge / targetLayer.aspect);
-        } else {
-            newH = baseLongEdge;
-            newW = Math.round(baseLongEdge * targetLayer.aspect);
-        }
-        setCanvasDimensions(newW, newH, true);
-        showToast(`${t('toastMatchedLayer')}${targetLayer.name} (${newW}×${newH})`);
     });
 
     // 手機分頁切換
@@ -2059,7 +2152,6 @@
         });
     });
 
-    // 雙語切換更新
     function applyLanguageUI() {
         document.getElementById('ui-app-title').textContent = t('appTitle');
         document.getElementById('ui-app-sub').textContent = t('appSub');
@@ -2076,18 +2168,28 @@
         document.getElementById('ui-sec-layers').textContent = t('secLayers');
         document.getElementById('ui-sec-layers-sub').textContent = t('secLayersSub');
         document.getElementById('ui-btn-add-layer').textContent = t('btnAddLayer');
-        document.getElementById('ui-sec-mist').textContent = t('secMist');
-        document.getElementById('ui-mist-haze').textContent = t('mistHaze');
+        document.getElementById('ui-norm-prec-label').textContent = t('normPrecLabel');
         document.getElementById('ui-sec-canvas').textContent = t('secCanvas');
+        document.getElementById('ui-gpu-cap-label').textContent = t('gpuCapLabel');
         document.getElementById('ui-canvas-w').textContent = t('canvasW');
         document.getElementById('ui-canvas-h').textContent = t('canvasH');
-        document.getElementById('ui-btn-match-layer').textContent = t('btnMatchLayer');
+        document.getElementById('ui-btn-match-native').textContent = t('btnMatchNative');
+        document.getElementById('ui-sec-mist').textContent = t('secMist');
+        document.getElementById('ui-mist-z').textContent = t('mistZ');
+        document.getElementById('ui-mist-density').textContent = t('mistDensity');
+        document.getElementById('ui-mist-speed').textContent = t('mistSpeed');
+        document.getElementById('ui-mist-haze').textContent = t('mistHaze');
         document.getElementById('ui-sec-ambient').textContent = t('secAmbient');
         document.getElementById('ui-ambient-int').textContent = t('ambientInt');
         document.getElementById('ui-modal-title').textContent = t('modalTitle');
         document.getElementById('ui-exp-w').textContent = t('expW');
         document.getElementById('ui-exp-h').textContent = t('expH');
+        document.getElementById('ui-exp-fmt').textContent = t('expFmt');
+        document.getElementById('ui-exp-ultra-norm').textContent = t('expUltraNorm');
+        document.getElementById('ui-exp-ultra-norm-sub').textContent = t('expUltraNormSub');
+        document.getElementById('ui-8k-warning').textContent = t('warn8k');
         document.getElementById('ui-btn-rerender').textContent = t('btnRerender');
+        document.getElementById('ui-export-rendering').textContent = t('expRendering');
         document.getElementById('ui-mobile-save-tip').textContent = t('mobileSaveTip');
         document.getElementById('ui-btn-share').textContent = t('btnShare');
         document.getElementById('ui-btn-dl').textContent = t('btnDl');
@@ -2107,34 +2209,81 @@
     });
 
     /* =====================================================================
-       9. 高解析度無 UI 輸出與手機相簿儲存
+       9. 4K / 8K 超高畫質無 UI 輸出與格式編碼
        ===================================================================== */
+    function formatBytes(bytes) {
+        if (!bytes) return '0 KB';
+        if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+        return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
     function renderHighResExport() {
-        const expW = Math.min(4096, Math.max(256, parseInt(document.getElementById('export-width').value, 10) || 1080));
-        const expH = Math.min(4096, Math.max(256, parseInt(document.getElementById('export-height').value, 10) || 1620));
+        const cap = AppState.maxExportDim;
+        const expW = Math.min(cap, Math.max(256, parseInt(document.getElementById('export-width').value, 10) || AppState.canvasWidth));
+        const expH = Math.min(cap, Math.max(256, parseInt(document.getElementById('export-height').value, 10) || AppState.canvasHeight));
+        const format = document.getElementById('export-format').value || 'image/png';
+        const autoUltraNorm = document.getElementById('chk-export-ultra-normal').checked;
 
-        const prevW = canvas.width;
-        const prevH = canvas.height;
+        document.getElementById('export-width').value = expW;
+        document.getElementById('export-height').value = expH;
+        update8kWarningVisibility(expW, expH);
 
-        canvas.width = expW;
-        canvas.height = expH;
-        drawWebGLScene(performance.now() * 0.001, expW / expH);
+        const loadingEl = document.getElementById('export-loading-overlay');
+        loadingEl.classList.remove('hidden');
 
-        canvas.toBlob((blob) => {
-            // 立刻恢復即時預覽解析度
-            canvas.width = prevW;
-            canvas.height = prevH;
-            drawWebGLScene(performance.now() * 0.001, AppState.canvasWidth / AppState.canvasHeight);
+        // 延遲一幀讓載入動畫先繪製到畫面上，避免 8K 編碼時畫面看似卡住
+        setTimeout(() => {
+            const prevNormalDim = AppState.normalPrecision;
+            if (autoUltraNorm && prevNormalDim < 1280) {
+                rebuildAllNormals(1280);
+            }
 
-            if (!blob) return;
-            if (AppState.lastExportUrl) URL.revokeObjectURL(AppState.lastExportUrl);
-            AppState.lastExportBlob = blob;
-            AppState.lastExportUrl = URL.createObjectURL(blob);
+            const prevW = canvas.width;
+            const prevH = canvas.height;
 
-            document.getElementById('export-preview-img').src = AppState.lastExportUrl;
-            document.getElementById('btn-download-link').href = AppState.lastExportUrl;
-            showToast(t('toastExportReady'));
-        }, 'image/png');
+            canvas.width = expW;
+            canvas.height = expH;
+            drawWebGLScene(performance.now() * 0.001, expW / expH);
+
+            const finishWithBlob = (blob) => {
+                // 恢復即時預覽畫布與原法線精度
+                canvas.width = prevW;
+                canvas.height = prevH;
+                if (autoUltraNorm && prevNormalDim < 1280) {
+                    rebuildAllNormals(prevNormalDim);
+                }
+                drawWebGLScene(performance.now() * 0.001, AppState.canvasWidth / AppState.canvasHeight);
+                loadingEl.classList.add('hidden');
+
+                if (!blob) return;
+                if (AppState.lastExportUrl) URL.revokeObjectURL(AppState.lastExportUrl);
+                AppState.lastExportBlob = blob;
+                AppState.lastExportUrl = URL.createObjectURL(blob);
+
+                const ext = format === 'image/jpeg' ? 'jpg' : 'png';
+                const dlLink = document.getElementById('btn-download-link');
+                dlLink.href = AppState.lastExportUrl;
+                dlLink.download = `2d-lighting-${expW}x${expH}.${ext}`;
+
+                document.getElementById('export-preview-img').src = AppState.lastExportUrl;
+                document.getElementById('export-meta-info').textContent = `${expW} × ${expH} px • ${ext.toUpperCase()} • ${formatBytes(blob.size)}`;
+                showToast(t('toastExportReady'));
+            };
+
+            if (format === 'image/jpeg') {
+                // JPG 不支援透明通道，先合成深色環境底色再進行 95% 品質編碼
+                const jpgCanvas = document.createElement('canvas');
+                jpgCanvas.width = expW;
+                jpgCanvas.height = expH;
+                const jctx = jpgCanvas.getContext('2d');
+                jctx.fillStyle = '#070a10';
+                jctx.fillRect(0, 0, expW, expH);
+                jctx.drawImage(canvas, 0, 0);
+                jpgCanvas.toBlob(finishWithBlob, 'image/jpeg', 0.95);
+            } else {
+                canvas.toBlob(finishWithBlob, 'image/png');
+            }
+        }, 30);
     }
 
     document.getElementById('btn-open-export').addEventListener('click', () => {
@@ -2148,6 +2297,44 @@
         document.getElementById('export-modal').classList.remove('open');
     });
 
+    document.getElementById('btn-exp-native').addEventListener('click', () => {
+        const res = matchNativeLayerPixels();
+        if (res) {
+            document.getElementById('export-width').value = res.w;
+            document.getElementById('export-height').value = res.h;
+            renderHighResExport();
+        }
+    });
+
+    document.querySelectorAll('.exp-scale-preset').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const targetLong = Math.min(AppState.maxExportDim, parseInt(btn.dataset.expLong, 10));
+            const aspect = AppState.canvasWidth / AppState.canvasHeight;
+            let newW, newH;
+            if (aspect >= 1) {
+                newW = targetLong;
+                newH = Math.round(targetLong / aspect);
+            } else {
+                newH = targetLong;
+                newW = Math.round(targetLong * aspect);
+            }
+            document.getElementById('export-width').value = newW;
+            document.getElementById('export-height').value = newH;
+            renderHighResExport();
+        });
+    });
+
+    document.getElementById('export-width').addEventListener('input', (e) => {
+        const w = parseInt(e.target.value, 10) || 1080;
+        const h = parseInt(document.getElementById('export-height').value, 10) || 1620;
+        update8kWarningVisibility(w, h);
+    });
+    document.getElementById('export-height').addEventListener('input', (e) => {
+        const w = parseInt(document.getElementById('export-width').value, 10) || 1080;
+        const h = parseInt(e.target.value, 10) || 1620;
+        update8kWarningVisibility(w, h);
+    });
+
     document.getElementById('btn-render-export').addEventListener('click', () => {
         const expW = parseInt(document.getElementById('export-width').value, 10);
         const expH = parseInt(document.getElementById('export-height').value, 10);
@@ -2159,12 +2346,15 @@
 
     document.getElementById('btn-share-img').addEventListener('click', async () => {
         if (!AppState.lastExportBlob) return;
-        const file = new File([AppState.lastExportBlob], '2d-lighting-art.png', { type: 'image/png' });
+        const isJpg = AppState.lastExportBlob.type === 'image/jpeg';
+        const file = new File([AppState.lastExportBlob], isJpg ? '2d-lighting-art.jpg' : '2d-lighting-art.png', {
+            type: AppState.lastExportBlob.type
+        });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
             try {
                 await navigator.share({
                     files: [file],
-                    title: '2D Atmospheric Lighting Art'
+                    title: '2D Atmospheric Lighting Art (Ultra HD)'
                 });
             } catch (_) {}
         } else {
@@ -2193,7 +2383,6 @@
         frame.style.width = `${Math.floor(displayW)}px`;
         frame.style.height = `${Math.floor(displayH)}px`;
 
-        // 即時預覽限制最高 1080px，確保手機 60fps 流暢不發燙
         const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
         const scaleDown = Math.min(1, 1080 / Math.max(displayW * dpr, displayH * dpr));
         canvas.width = Math.max(64, Math.round(displayW * dpr * scaleDown));
@@ -2255,7 +2444,6 @@
     }
 
     function animate(nowMs) {
-        // 平滑插值 2.5D 視角位移
         AppState.parallaxOffset.x += (AppState.targetParallax.x - AppState.parallaxOffset.x) * 0.14;
         AppState.parallaxOffset.y += (AppState.targetParallax.y - AppState.parallaxOffset.y) * 0.14;
 
@@ -2266,6 +2454,7 @@
     window.addEventListener('resize', resizeViewport);
 
     window.onload = () => {
+        applyHardwareCapsToUI();
         initDemoScene();
         initGizmos();
         applyLanguageUI();
