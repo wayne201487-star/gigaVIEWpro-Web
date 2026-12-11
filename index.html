@@ -288,12 +288,24 @@
                 </div>
             </div>
 
+            <!-- 🌊 水面分頁 (雙模式 & Z軸完美支援版) -->
+            <div id="tab-water" class="tab-content absolute inset-0 hidden flex-col p-2.5 overflow-y-auto custom-scroll space-y-3">
+                <div class="bg-slate-800/50 p-2.5 rounded-xl border border-slate-700/60 space-y-3">
             <!-- 水面分頁 -->
             <div id="tab-water" class="tab-content absolute inset-0 hidden flex-col p-2.5 overflow-y-auto custom-scroll space-y-3">
                 <div class="bg-slate-800/50 p-2.5 rounded-xl border border-slate-700/60 space-y-3">
                     <div class="flex items-center justify-between pb-1.5 border-b border-slate-700/60">
                         <label class="flex items-center gap-2 text-xs font-bold text-slate-200 cursor-pointer"><input type="checkbox" id="wt-en" class="accent-sky-500"> <span data-i18n="chkWaterEn">啟用動態水面</span></label>
                     </div>
+                    
+                    <div class="space-y-2">
+                        <div class="text-[10px] text-slate-400" data-i18n="wtModeTitle">水面視角模式</div>
+                        <select id="wt-mode" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1.5 text-xs font-semibold text-sky-300 outline-none cursor-pointer">
+                            <option value="0" data-i18n="wtModeSide">🪞 倒影模式 (平視/斜視)</option>
+                            <option value="1" data-i18n="wtModeTop">🦅 透射模式 (正俯視)</option>
+                        </select>
+                    </div>
+
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex-1 flex flex-col gap-1">
                             <span class="text-[10px] text-slate-400" data-i18n="wtBaseCol">基礎水色</span>
@@ -304,11 +316,23 @@
                             <input type="color" id="wt-spc" value="#38bdf8" class="w-full h-6 rounded cursor-pointer border border-slate-600">
                         </div>
                     </div>
-                    <div class="space-y-2.5">
+                    
+                    <div class="space-y-2.5 pt-2 border-t border-slate-700/60">
+                        <div class="slider-row">
+                            <span class="slider-label" data-i18n="wtZ">水面 Z 軸位置</span>
+                            <div class="slider-track"><input type="range" id="wt-z" min="0" max="8" step="1" value="2"></div>
+                            <span id="v-wt-z" class="slider-val text-sky-300 font-bold">2</span>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2.5 pt-2 border-t border-slate-700/60">
                         <div class="slider-row"><span class="slider-label" data-i18n="wtLevel">海平面高度</span><div class="slider-track"><input type="range" id="wt-lvl" min="0" max="1" step="0.01" value="0.2"></div><span id="v-wt-lvl" class="slider-val">0.20</span></div>
                         <div class="slider-row"><span class="slider-label" data-i18n="wtSlant">水平傾斜角</span><div class="slider-track"><input type="range" id="wt-sla" min="-45" max="45" step="1" value="0"></div><span id="v-wt-sla" class="slider-val">0°</span></div>
                         <div class="slider-row"><span class="slider-label" data-i18n="wtRefOff">倒影偏移 Y</span><div class="slider-track"><input type="range" id="wt-off" min="-0.5" max="0.5" step="0.01" value="0"></div><span id="v-wt-off" class="slider-val">0.00</span></div>
                         <div class="slider-row"><span class="slider-label" data-i18n="wtPersp">透視深度感</span><div class="slider-track"><input type="range" id="wt-per" min="0.1" max="3" step="0.05" value="1.0"></div><span id="v-wt-per" class="slider-val">1.00</span></div>
+                    </div>
+                    
+                    <div class="space-y-2.5 border-t border-slate-700/60 pt-2.5">
                         <div class="slider-row"><span class="slider-label" data-i18n="wtOpac">水質混濁度</span><div class="slider-track"><input type="range" id="wt-op" min="0" max="1" step="0.02" value="0.8"></div><span id="v-wt-op" class="slider-val">0.80</span></div>
                         <div class="slider-row"><span class="slider-label" data-i18n="wtStr">波浪強度</span><div class="slider-track"><input type="range" id="wt-str" min="0" max="1" step="0.02" value="0.3"></div><span id="v-wt-str" class="slider-val">0.30</span></div>
                         <div class="slider-row"><span class="slider-label" data-i18n="wtSpd">波浪速度</span><div class="slider-track"><input type="range" id="wt-spd" min="0" max="2" step="0.05" value="0.5"></div><span id="v-wt-spd" class="slider-val">0.50</span></div>
@@ -372,7 +396,7 @@
             txtOrig: '原圖', txtSize: '大小', txtOpacity: '透明', pressureOn: '✒️ 感壓 ON', pressureOff: '✒️ 感壓 OFF',
             hideGizmo: '隱藏光點', showGizmo: '顯示光點', resetView: '回正視角',
             tabLayers: '🥞 圖層', tabLights: '💡 光源', tabMist: '🌫️ 雲霧', tabCanvas: '📐 畫布',
-            tabWater: '🌊 水面', chkWaterEn: '啟用動態水面', wtLevel: '海平面高度', wtSlant: '水平傾斜角', wtRefOff: '倒影偏移 Y', wtPersp: '透視深度感', wtOpac: '水質混濁度', wtStr: '波浪強度', wtSpd: '波浪速度', wtBaseCol: '基礎水色', wtSpecCol: '波光反射色',
+            tabWater: '🌊 水面', chkWaterEn: '啟用動態水面', wtModeTitle: '水面視角模式', wtModeSide: '🪞 倒影模式 (平視/斜視)', wtModeTop: '🦅 透射模式 (正俯視)', wtZ: '水面 Z 軸位置', wtLevel: '海平面高度', wtSlant: '水平傾斜角', wtRefOff: '倒影偏移 Y', wtPersp: '透視深度感', wtOpac: '水質混濁度', wtStr: '波浪強度', wtSpd: '波浪速度', wtBaseCol: '基礎水色', wtSpecCol: '波光反射色',
             secLayers: 'Layers', btnAdd: '+ 新增', propNoLayer: '未選取圖層', btnReplace: '📂 替換 PNG', btnDelete: '刪除',
             propOp: '不透明度', propSc: '縮放', propBp: '法線立體度', propZd: '景深 Z', propOx: '水平位移 X', propOy: '垂直位移 Y', propRt: '旋轉角度', btnFlipX: '↔ 水平鏡像', btnFlipY: '↕ 垂直鏡像',
             secAmbient: '全局底光 (Ambient)', propInt: '底光亮度', lightPrefix: '燈光', propLInt: '光源強度', propLRad: '照射半徑', propLZ: '前後高度 Z', btnCenterLight: '🎯 歸位',
@@ -394,7 +418,7 @@
             txtOrig: 'Orig', txtSize: 'Size', txtOpacity: 'Opacity', pressureOn: '✒️ Pressure ON', pressureOff: '✒️ Pressure OFF',
             hideGizmo: 'Hide Gizmo', showGizmo: 'Show Gizmo', resetView: 'Reset View',
             tabLayers: '🥞 Layers', tabLights: '💡 Lights', tabMist: '🌫️ Mist', tabCanvas: '📐 Canvas',
-            tabWater: '🌊 Water', chkWaterEn: 'Enable Dynamic Water', wtLevel: 'Horizon Y', wtSlant: 'Horizon Slant', wtRefOff: 'Reflect Offset Y', wtPersp: 'Perspective', wtOpac: 'Turbidity', wtStr: 'Wave Strength', wtSpd: 'Wave Speed', wtBaseCol: 'Water Base Color', wtSpecCol: 'Specular Tint',
+            tabWater: '🌊 Water', chkWaterEn: 'Enable Dynamic Water', wtModeTitle: 'Water View Mode', wtModeSide: '🪞 Reflection (Side)', wtModeTop: '🦅 Refraction (Top-Down)', wtZ: 'Water Z-Index', wtLevel: 'Horizon Y', wtSlant: 'Horizon Slant', wtRefOff: 'Reflect Offset Y', wtPersp: 'Perspective', wtOpac: 'Turbidity', wtStr: 'Wave Strength', wtSpd: 'Wave Speed', wtBaseCol: 'Water Base Color', wtSpecCol: 'Specular Tint',
             secLayers: 'Layers', btnAdd: '+ Add', propNoLayer: 'No Layer Selected', btnReplace: '📂 Replace', btnDelete: 'Delete',
             propOp: 'Opacity', propSc: 'Scale', propBp: 'Normal Bump', propZd: 'Depth Z', propOx: 'Offset X', propOy: 'Offset Y', propRt: 'Rotation', btnFlipX: '↔ Flip H', btnFlipY: '↕ Flip V',
             secAmbient: 'Ambient Light', propInt: 'Brightness', lightPrefix: 'Light', propLInt: 'Intensity', propLRad: 'Radius', propLZ: 'Z-Height', btnCenterLight: '🎯 Center',
@@ -416,7 +440,7 @@
             txtOrig: '元画像', txtSize: 'サイズ', txtOpacity: '透明度', pressureOn: '✒️ 筆圧 ON', pressureOff: '✒️ 筆圧 OFF',
             hideGizmo: '光源を隠す', showGizmo: '光源を表示', resetView: '視点リセット',
             tabLayers: '🥞 レイヤー', tabLights: '💡 光源', tabMist: '🌫️ 雲霧', tabCanvas: '📐 キャンバス',
-            tabWater: '🌊 水面', chkWaterEn: '動的水面を有効化', wtLevel: '海面高さ (Y)', wtSlant: '水平傾斜角', wtRefOff: '反射オフセット Y', wtPersp: '遠近感 (奥行き)', wtOpac: '濁度 (不透明度)', wtStr: '波の強さ', wtSpd: '波の速度', wtBaseCol: '水面ベースカラー', wtSpecCol: '波光ハイライト',
+            tabWater: '🌊 水面', chkWaterEn: '動的水面を有効化', wtModeTitle: '水面視点モード', wtModeSide: '🪞 反射モード (平/斜め)', wtModeTop: '🦅 屈折モード (俯瞰)', wtZ: '水面 Z 位置', wtLevel: '海面高さ (Y)', wtSlant: '水平傾斜角', wtRefOff: '反射オフセット Y', wtPersp: '遠近感 (奥行き)', wtOpac: '濁度 (不透明度)', wtStr: '波の強さ', wtSpd: '波の速度', wtBaseCol: '水面ベースカラー', wtSpecCol: '波光ハイライト',
             secLayers: 'Layers', btnAdd: '+ 追加', propNoLayer: '未選択', btnReplace: '📂 置換', btnDelete: '削除',
             propOp: '不透明度', propSc: '拡大率', propBp: '法線凹凸', propZd: '奥行き Z', propOx: '水平位置 X', propOy: '垂直位置 Y', propRt: '回転角度', btnFlipX: '↔ 左右反転', btnFlipY: '↕ 上下反転',
             secAmbient: '環境光 (Ambient)', propInt: '明るさ', lightPrefix: 'ライト', propLInt: '光源強度', propLRad: '照射半径', propLZ: '高さ Z', btnCenterLight: '🎯 中央へ',
@@ -429,7 +453,7 @@
         },
         ko: {
             btnSaveProj: '💾 .giga 저장', btnLoadProj: '📂 열기', autosaveSaved: '저장됨', autosaveSaving: '저장 중...',
-            viewLit: '💡 라이ティング', viewUnlit: '🎨 원본 색상', viewNormal: '📐 노멀 맵', lockCanvas: '캔버스 잠금', export8k: '8K 출력',
+            viewLit: '💡 라이팅', viewUnlit: '🎨 원본 색상', viewNormal: '📐 노멀 맵', lockCanvas: '캔버스 잠금', export8k: '8K 출력',
             toolMove: '시점/조명 (V)', toolBrush: '듀얼 브러시 (B)', toolEraser: '지우개 (E)', toolPicker: '스포이드 (I)', toolUndo: '실행 취소 (Ctrl+Z)', toolResetOrig: '원본 복원',
             badgeMoveMode: '🖐️ 시점 및 조명 모드', badgePickerMode: '💧 스포이드 모드 (캔버스 클릭하여 색상 추출)',
             stageShortcutHint: '휠 확대/축소 • 휠클릭/Alt 이동 • 더블클릭 초기화',
@@ -438,7 +462,7 @@
             txtOrig: '원본', txtSize: '크기', txtOpacity: '투명도', pressureOn: '✒️ 필압 ON', pressureOff: '✒️ 필압 OFF',
             hideGizmo: '조명 숨기기', showGizmo: '조명 표시', resetView: '시점 초기화',
             tabLayers: '🥞 레이어', tabLights: '💡 조명', tabMist: '🌫️ 운무', tabCanvas: '📐 캔버스',
-            tabWater: '🌊 수면', chkWaterEn: '다이내믹 수면 활성화', wtLevel: '해수면 높이', wtSlant: '수평 기울기', wtRefOff: '반사 오프셋 Y', wtPersp: '원근감 (깊이)', wtOpac: '탁도 (불투명도)', wtStr: '파도 강도', wtSpd: '파도 속도', wtBaseCol: '수면 기본 색상', wtSpecCol: '반사광 하이라이트',
+            tabWater: '🌊 수면', chkWaterEn: '다이내믹 수면 활성화', wtModeTitle: '수면 시점 모드', wtModeSide: '🪞 반사 모드 (측면/사선)', wtModeTop: '🦅 굴절 모드 (부감)', wtZ: '수면 Z 위치', wtLevel: '해수면 높이', wtSlant: '수평 기울기', wtRefOff: '반사 오프셋 Y', wtPersp: '원근감 (깊이)', wtOpac: '탁도 (불투명도)', wtStr: '파도 강도', wtSpd: '파도 속도', wtBaseCol: '수면 기본 색상', wtSpecCol: '반사광 하이라이트',
             secLayers: 'Layers', btnAdd: '+ 추가', propNoLayer: '선택 안 됨', btnReplace: '📂 교체', btnDelete: '삭제',
             propOp: '불투명도', propSc: '크기 배율', propBp: '노멀 입체감', propZd: '깊이감 Z', propOx: '가로 이동 X', propOy: '세로 이동 Y', propRt: '회전 각도', btnFlipX: '↔ 좌우 반전', btnFlipY: '↕ 상하 반전',
             secAmbient: '환경광 (Ambient)', propInt: '밝기', lightPrefix: '조명', propLInt: '조명 강도', propLRad: '조사 반경', propLZ: '높이 Z', btnCenterLight: '🎯 중앙',
@@ -466,7 +490,7 @@
         },
         ambient: { color: '#1e293b', intensity: 0.38 },
         mist: { enabled: true, zIndex: 2, color: '#60a5fa', density: 0.42, speed: 0.35, haze: 0.30 },
-        water: { enabled: false, level: 0.2, color: '#1a365d', specular: '#38bdf8', opacity: 0.8, strength: 0.3, speed: 0.5, perspective: 1.0, slant: 0, reflectOffset: 0 },
+        water: { enabled: false, mode: 0, zIndex: 2, level: 0.2, color: '#1a365d', specular: '#38bdf8', opacity: 0.8, strength: 0.3, speed: 0.5, perspective: 1.0, slant: 0, reflectOffset: 0 },
         layers: [],
         lights: [
             { enabled: true, color: '#ff9e44', intensity: 2.3, radius: 0.95, x: 0.24, y: 0.72, z: 0.28, targets: ['L2', 'L3'] },
@@ -525,14 +549,15 @@
     uniform vec2 u_parallax;
     uniform vec3 u_ambCol, u_mistCol, u_waterCol, u_waterSpc;
     uniform float u_ambInt, u_mistDen, u_mistSpd, u_mistHz;
+    uniform int u_waterMode, u_waterZ;
     uniform float u_waterLvl, u_waterOp, u_waterStr, u_waterSpd, u_waterPer, u_waterSla, u_waterOff;
 
     uniform vec3 u_lCol[3]; uniform vec4 u_lPos[3]; uniform vec2 u_lPrp[3];
     uniform float u_lMsk0[8], u_lMsk1[8], u_lMsk2[8];
 
+    // 圖層
     uniform sampler2D u_t0, u_t1, u_t2, u_t3, u_t4, u_t5, u_t6, u_t7;
     uniform sampler2D u_n0, u_n1, u_n2, u_n3, u_n4, u_n5, u_n6, u_n7;
-
     uniform vec4 u_lPrm[8], u_lTrn[8];
     uniform vec2 u_lFlp[8];
 
@@ -604,14 +629,17 @@
     }
 
     void main() {
-        vec3 accC = vec3(0.0); float accA = 0.0;
+        vec3 bgC = vec3(0.0); float bgA = 0.0;
+        vec3 fgC = vec3(0.0); float fgA = 0.0;
         vec3 refC = vec3(0.0); float refA = 0.0;
         
         float slantedY = v.y + (v.x - 0.5) * u_waterSla;
         bool isWater = u_waterEn && (slantedY < u_waterLvl) && u_viewMode == 0;
+        float depth = max(0.0, u_waterLvl - slantedY);
         
-        float depth = u_waterLvl - slantedY;
-        vec2 refUV = v; vec3 wNorm = vec3(0.0,0.0,1.0);
+        vec2 refUV = v; 
+        vec3 wNorm = vec3(0.0, 0.0, 1.0);
+        
         if (isWater) {
             float persp = depth * u_waterPer;
             vec2 wUV = vec2(v.x * u_aspect * 3.0, persp * 5.0);
@@ -620,30 +648,43 @@
             float damp = clamp(depth * 10.0, 0.0, 1.0);
             float waveX = w * u_waterStr * 0.03 * damp;
             float waveY = w * u_waterStr * 0.015 * damp;
-            refUV.y = u_waterLvl + depth + u_waterOff + waveY;
-            refUV.x += waveX;
+
+            if (u_waterMode == 0) {
+                refUV.y = u_waterLvl + depth + u_waterOff + waveY;
+                refUV.x += waveX;
+            } else {
+                refUV.x += waveX;
+                refUV.y += waveY;
+            }
             wNorm = normalize(vec3(w * 0.8, w * 0.8, 1.0));
         }
 
         if (u_mistEn && u_mistZ == 0 && u_viewMode == 0) {
-            vec4 m = evalMist(v, 0.0); accC = m.rgb * m.a; accA = m.a;
-            if (isWater) { vec4 rm = evalMist(refUV, 0.0); refC = rm.rgb * rm.a; refA = rm.a; }
+            vec4 m = evalMist(v, 0.0); bgC = m.rgb * m.a; bgA = m.a;
+            if (isWater && u_waterMode == 0) { vec4 rm = evalMist(refUV, 0.0); refC = rm.rgb * rm.a; refA = rm.a; }
         }
         
         for (int i = 0; i < 8; i++) {
             if (i >= u_layerCnt) break;
             float op = u_lPrm[i].x;
+            bool isFG = u_waterEn && (i >= u_waterZ);
+            
             if (op > 0.002) {
-                vec2 p = trUV(v, i);
+                vec2 sampleUV = v;
+                if (isWater && u_waterMode == 1 && !isFG) sampleUV = refUV;
+                
+                vec2 p = trUV(sampleUV, i);
                 if (p.x >= 0.0 && p.x <= 1.0 && p.y >= 0.0 && p.y <= 1.0) {
                     vec4 bc = sT(i, p); float a = bc.a * op;
                     if (a > 0.002) {
-                        vec3 lC = u_viewMode == 1 ? bc.rgb : (u_viewMode == 2 ? sN(i, p).xyz : getLit(i, v, bc, sN(i, p).xyz * 2.0 - 1.0));
-                        accC = lC * a + accC * (1.0 - a); accA = a + accA * (1.0 - a);
+                        vec3 lC = u_viewMode == 1 ? bc.rgb : (u_viewMode == 2 ? sN(i, p).xyz : getLit(i, sampleUV, bc, sN(i, p).xyz * 2.0 - 1.0));
+                        if (isFG) { fgC = lC * a + fgC * (1.0 - a); fgA = a + fgA * (1.0 - a); }
+                        else { bgC = lC * a + bgC * (1.0 - a); bgA = a + bgA * (1.0 - a); }
                     }
                 }
                 
-                if (isWater) {
+                // 【修復核心】：拔除錯誤的 && isFG 判斷，確保所有圖層（遠景與近景）皆納入倒影運算
+                if (isWater && u_waterMode == 0) {
                     vec2 rp = trUV(refUV, i);
                     if (rp.x >= 0.0 && rp.x <= 1.0 && rp.y >= 0.0 && rp.y <= 1.0) {
                         vec4 rbc = sT(i, rp); float ra = rbc.a * op;
@@ -654,19 +695,26 @@
                     }
                 }
             }
+            
             if (u_mistEn && u_mistZ == (i + 1) && u_viewMode == 0) {
-                vec4 m = evalMist(v, float(i) * 0.04); accC = m.rgb * m.a + accC * (1.0 - m.a); accA = m.a + accA * (1.0 - m.a);
-                if (isWater) {
-                    vec4 rm = evalMist(refUV, float(i) * 0.04); refC = rm.rgb * rm.a + refC * (1.0 - rm.a); refA = rm.a + refA * (1.0 - rm.a);
+                vec4 m = evalMist(v, float(i) * 0.04);
+                bool mistFG = u_waterEn && ((i + 1) >= u_waterZ);
+                if (mistFG) { fgC = m.rgb * m.a + fgC * (1.0 - m.a); fgA = m.a + fgA * (1.0 - m.a); }
+                else { bgC = m.rgb * m.a + bgC * (1.0 - m.a); bgA = m.a + bgA * (1.0 - m.a); }
+                
+                // 【修復核心】：同上，拔除 && mistFG，確保雲霧永遠完整倒影
+                if (isWater && u_waterMode == 0) {
+                    vec4 rm = evalMist(refUV, float(i) * 0.04); 
+                    refC = rm.rgb * rm.a + refC * (1.0 - rm.a); refA = rm.a + refA * (1.0 - rm.a);
                 }
             }
         }
         
+        vec3 finalC = bgC; float finalA = bgA;
+        
         if (isWater) {
             float under = clamp(depth * 3.0, 0.0, 1.0);
             vec3 wBase = u_waterCol * (0.5 + u_ambInt * 0.5);
-            vec3 uwCol = mix(accC, wBase, u_waterOp * under);
-            float fresnel = clamp(1.0 - (depth * 1.5), 0.1, 0.95);
             
             vec3 wSpec = vec3(0.0);
             vec3 sP = vec3((v.x - 0.5) * u_aspect, v.y - 0.5, 0.0);
@@ -680,11 +728,22 @@
                     wSpec += u_waterSpc * sp * att * u_lPos[l].w;
                 }
             }
-            accC = mix(uwCol, refC, refA * fresnel) + wSpec;
-            accA = max(accA, 0.8);
+            
+            if (u_waterMode == 0) {
+                vec3 uwCol = mix(bgC, wBase, u_waterOp * under);
+                float fresnel = clamp(1.0 - (depth * 1.5), 0.1, 0.95);
+                finalC = mix(uwCol, refC, refA * fresnel) + wSpec; 
+                finalA = max(bgA, u_waterOp);
+            } else {
+                finalC = mix(bgC, wBase, u_waterOp * under) + wSpec;
+                finalA = max(bgA, u_waterOp);
+            }
         }
         
-        outC = vec4(accC, accA);
+        finalC = fgC + finalC * (1.0 - fgA);
+        finalA = fgA + finalA * (1.0 - fgA);
+        
+        outC = vec4(finalC, finalA);
     }`;
 
     function compile(type, src) {
@@ -706,7 +765,7 @@
 
     const U = {};
     ['time', 'aspect', 'layerCnt', 'viewMode', 'mistZ', 'mistEn', 'parallax', 'ambCol', 'mistCol', 'ambInt', 'mistDen', 'mistSpd', 'mistHz',
-     'waterEn', 'waterLvl', 'waterCol', 'waterSpc', 'waterOp', 'waterStr', 'waterSpd', 'waterPer', 'waterSla', 'waterOff'].forEach(n => { U[n] = gl.getUniformLocation(prg, 'u_' + n); });
+     'waterEn', 'waterMode', 'waterZ', 'waterLvl', 'waterCol', 'waterSpc', 'waterOp', 'waterStr', 'waterSpd', 'waterPer', 'waterSla', 'waterOff'].forEach(n => { U[n] = gl.getUniformLocation(prg, 'u_' + n); });
     for (let l = 0; l < 3; l++) { ['Col', 'Pos', 'Prp'].forEach(p => { U[`l${p}${l}`] = gl.getUniformLocation(prg, `u_l${p}[${l}]`); }); }
     for (let i = 0; i < 8; i++) {
         gl.uniform1i(gl.getUniformLocation(prg, 'u_t' + i), i); gl.uniform1i(gl.getUniformLocation(prg, 'u_n' + i), 8 + i);
@@ -727,7 +786,6 @@
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
     }
 
-    // 【核心優化 1】局部髒矩形 WebGL 上傳，解決 4K 畫筆延遲
     function updateGLTexSub(tex, sourceCanvas, x, y, w, h) {
         if (w <= 0 || h <= 0) return;
         const ctx = sourceCanvas.getContext('2d', { willReadFrequently: true });
@@ -956,7 +1014,6 @@
         return { minX, minY, maxX, maxY };
     }
 
-    // 【核心優化 4】記憶體防護：用離屏 canvas 取代 getImageData 存歷史，上限 5 步
     function pushHistory(l) {
         const hc = document.createElement('canvas');
         hc.width = l.editCanvas.width; hc.height = l.editCanvas.height;
@@ -1011,7 +1068,6 @@
         const l = AppState.layers.find(x => x.id === AppState.activeLayerId);
         if (!l) return;
 
-        // 【核心優化 3】高頻軌跡採樣，解決甩筆變折線
         const events = (e.getCoalescedEvents && typeof e.getCoalescedEvents === 'function') ? e.getCoalescedEvents() : [e];
         let bounds = null;
 
@@ -1056,7 +1112,6 @@
                     Math.min(l.editCanvas.width, Math.ceil(bBox.maxX - bBox.minX + pad*2)), Math.min(l.editCanvas.height, Math.ceil(bBox.maxY - bBox.minY + pad*2))
                 );
             }
-            // 延遲更新法線，避免抬筆瞬間 UI 卡頓
             setTimeout(() => {
                 regenLayerNormal(l);
                 renderUI();
@@ -1071,7 +1126,6 @@
         updateCanvasTransform();
     };
 
-    // 【核心優化 2】防誤觸：限制雙擊回正只能在視角模式或鎖定畫布時觸發
     canvasWrap.addEventListener('dblclick', (e) => {
         if (AppState.activeTool !== 'move' || AppState.canvasLocked) return;
         resetViewport();
@@ -1447,12 +1501,18 @@
         el.addEventListener('change', () => triggerAutoSave());
     });
 
-    ['wt-en', 'wt-col', 'wt-spc', 'wt-lvl', 'wt-sla', 'wt-off', 'wt-per', 'wt-op', 'wt-str', 'wt-spd'].forEach(k => {
+    document.getElementById('wt-mode').addEventListener('change', e => {
+        AppState.water.mode = parseInt(e.target.value, 10);
+        triggerAutoSave();
+    });
+
+    ['wt-en', 'wt-col', 'wt-spc', 'wt-lvl', 'wt-sla', 'wt-off', 'wt-per', 'wt-op', 'wt-str', 'wt-spd', 'wt-z'].forEach(k => {
         const el = document.getElementById(k);
         el.addEventListener('input', () => {
             if (k === 'wt-en') AppState.water.enabled = el.checked;
             if (k === 'wt-col') AppState.water.color = el.value;
             if (k === 'wt-spc') AppState.water.specular = el.value;
+            if (k === 'wt-z') { AppState.water.zIndex = parseInt(el.value, 10); document.getElementById('v-wt-z').textContent = AppState.water.zIndex; }
             if (k === 'wt-lvl') { AppState.water.level = parseFloat(el.value); document.getElementById('v-wt-lvl').textContent = AppState.water.level.toFixed(2); }
             if (k === 'wt-sla') { AppState.water.slant = parseInt(el.value, 10); document.getElementById('v-wt-sla').textContent = AppState.water.slant + '°'; }
             if (k === 'wt-off') { AppState.water.reflectOffset = parseFloat(el.value); document.getElementById('v-wt-off').textContent = AppState.water.reflectOffset.toFixed(2); }
@@ -1565,7 +1625,10 @@
 
         AppState.layers.forEach(old => { if (old.texBase) gl.deleteTexture(old.texBase); if (old.texNorm) gl.deleteTexture(old.texNorm); });
         AppState.layers = []; setCvs(meta.cw, meta.ch); AppState.ambient = meta.amb; AppState.mist = meta.mst; AppState.lights = meta.lts;
-        if (meta.wat) AppState.water = meta.wat;
+        
+        if (meta.wat) {
+            AppState.water = { ...AppState.water, ...meta.wat };
+        }
 
         document.getElementById('amb-col').value = meta.amb.color; document.getElementById('amb-int').value = meta.amb.intensity; document.getElementById('v-amb-int').textContent = meta.amb.intensity.toFixed(2);
         document.getElementById('mist-en').checked = meta.mst.enabled; document.getElementById('mist-col').value = meta.mst.color;
@@ -1575,16 +1638,19 @@
         document.getElementById('mst-hz').value = meta.mst.haze; document.getElementById('v-mst-hz').textContent = meta.mst.haze.toFixed(2);
 
         if (meta.wat) {
-            document.getElementById('wt-en').checked = meta.wat.enabled;
-            document.getElementById('wt-col').value = meta.wat.color;
-            document.getElementById('wt-spc').value = meta.wat.specular;
-            document.getElementById('wt-lvl').value = meta.wat.level; document.getElementById('v-wt-lvl').textContent = meta.wat.level.toFixed(2);
-            document.getElementById('wt-sla').value = meta.wat.slant; document.getElementById('v-wt-sla').textContent = meta.wat.slant + '°';
-            document.getElementById('wt-off').value = meta.wat.reflectOffset; document.getElementById('v-wt-off').textContent = meta.wat.reflectOffset.toFixed(2);
-            document.getElementById('wt-per').value = meta.wat.perspective; document.getElementById('v-wt-per').textContent = meta.wat.perspective.toFixed(2);
-            document.getElementById('wt-op').value = meta.wat.opacity; document.getElementById('v-wt-op').textContent = meta.wat.opacity.toFixed(2);
-            document.getElementById('wt-str').value = meta.wat.strength; document.getElementById('v-wt-str').textContent = meta.wat.strength.toFixed(2);
-            document.getElementById('wt-spd').value = meta.wat.speed; document.getElementById('v-wt-spd').textContent = meta.wat.speed.toFixed(2);
+            document.getElementById('wt-en').checked = AppState.water.enabled;
+            document.getElementById('wt-mode').value = AppState.water.mode || 0;
+            document.getElementById('wt-col').value = AppState.water.color;
+            document.getElementById('wt-spc').value = AppState.water.specular;
+            document.getElementById('wt-z').value = AppState.water.zIndex !== undefined ? AppState.water.zIndex : 2;
+            document.getElementById('v-wt-z').textContent = AppState.water.zIndex !== undefined ? AppState.water.zIndex : 2;
+            document.getElementById('wt-lvl').value = AppState.water.level; document.getElementById('v-wt-lvl').textContent = AppState.water.level.toFixed(2);
+            document.getElementById('wt-sla').value = AppState.water.slant; document.getElementById('v-wt-sla').textContent = AppState.water.slant + '°';
+            document.getElementById('wt-off').value = AppState.water.reflectOffset; document.getElementById('v-wt-off').textContent = AppState.water.reflectOffset.toFixed(2);
+            document.getElementById('wt-per').value = AppState.water.perspective; document.getElementById('v-wt-per').textContent = AppState.water.perspective.toFixed(2);
+            document.getElementById('wt-op').value = AppState.water.opacity; document.getElementById('v-wt-op').textContent = AppState.water.opacity.toFixed(2);
+            document.getElementById('wt-str').value = AppState.water.strength; document.getElementById('v-wt-str').textContent = AppState.water.strength.toFixed(2);
+            document.getElementById('wt-spd').value = AppState.water.speed; document.getElementById('v-wt-spd').textContent = AppState.water.speed.toFixed(2);
         }
 
         let off = 8 + jl;
@@ -1650,6 +1716,7 @@
         gl.uniform1f(U.time, performance.now() * 0.001); gl.uniform1f(U.aspect, AppState.canvasAspect);
         gl.uniform1i(U.layerCnt, AppState.layers.length); gl.uniform1i(U.viewMode, AppState.viewMode);
         gl.uniform2f(U.parallax, AppState.parallaxOffset.x, AppState.parallaxOffset.y);
+        
         const ac = hexToRgbNorm(AppState.ambient.color), mc = hexToRgbNorm(AppState.mist.color);
         gl.uniform3f(U.ambCol, ac[0], ac[1], ac[2]); gl.uniform1f(U.ambInt, AppState.ambient.intensity);
         gl.uniform1i(U.mistEn, AppState.mist.enabled ? 1 : 0); gl.uniform1i(U.mistZ, AppState.mist.zIndex);
@@ -1657,6 +1724,8 @@
         gl.uniform1f(U.mistSpd, AppState.mist.speed); gl.uniform1f(U.mistHz, AppState.mist.haze);
         
         gl.uniform1i(U.waterEn, AppState.water.enabled ? 1 : 0);
+        gl.uniform1i(U.waterMode, AppState.water.mode !== undefined ? AppState.water.mode : 0);
+        gl.uniform1i(U.waterZ, AppState.water.zIndex !== undefined ? AppState.water.zIndex : 2);
         gl.uniform1f(U.waterLvl, AppState.water.level);
         const wc = hexToRgbNorm(AppState.water.color), ws = hexToRgbNorm(AppState.water.specular);
         gl.uniform3f(U.waterCol, wc[0], wc[1], wc[2]); gl.uniform3f(U.waterSpc, ws[0], ws[1], ws[2]);
