@@ -81,8 +81,9 @@
             display: flex; align-items: center; justify-content: center;
             font-size: 11px; font-weight: 700; color: #0f172a;
             cursor: grab; pointer-events: auto; z-index: 10; touch-action: none;
+            transform: scale(var(--gizmo-scale, 1));
         }
-        .light-gizmo:active { cursor: grabbing; transform: scale(1.15); }
+        .light-gizmo:active { cursor: grabbing; transform: scale(calc(var(--gizmo-scale, 1) * 1.15)); }
         .light-gizmo.hidden { display: none !important; }
         .light-gizmo.locked { border-style: dashed; opacity: 0.58; pointer-events: none; cursor: default; }
         .light-gizmo.offscreen { border-style: dotted; border-color: #fbbf24; box-shadow: 0 0 14px rgba(251, 191, 36, 0.95), 0 0 0 2px rgba(15, 23, 42, 0.85); }
@@ -288,14 +289,13 @@
                 </div>
             </div>
 
-            <!-- 🌊 水面分頁 (雙模式 & Z軸完美支援版) -->
-            <div id="tab-water" class="tab-content absolute inset-0 hidden flex-col p-2.5 overflow-y-auto custom-scroll space-y-3">
-                <div class="bg-slate-800/50 p-2.5 rounded-xl border border-slate-700/60 space-y-3">
-            <!-- 水面分頁 -->
+            <!-- 🌊 水面分頁 -->
             <div id="tab-water" class="tab-content absolute inset-0 hidden flex-col p-2.5 overflow-y-auto custom-scroll space-y-3">
                 <div class="bg-slate-800/50 p-2.5 rounded-xl border border-slate-700/60 space-y-3">
                     <div class="flex items-center justify-between pb-1.5 border-b border-slate-700/60">
-                        <label class="flex items-center gap-2 text-xs font-bold text-slate-200 cursor-pointer"><input type="checkbox" id="wt-en" class="accent-sky-500"> <span data-i18n="chkWaterEn">啟用動態水面</span></label>
+                        <label class="flex items-center gap-2 text-xs font-bold text-slate-200 cursor-pointer">
+                            <input type="checkbox" id="wt-en" class="accent-sky-500"> <span data-i18n="chkWaterEn">啟用動態水面</span>
+                        </label>
                     </div>
                     
                     <div class="space-y-2">
@@ -555,9 +555,9 @@
     uniform vec3 u_lCol[3]; uniform vec4 u_lPos[3]; uniform vec2 u_lPrp[3];
     uniform float u_lMsk0[8], u_lMsk1[8], u_lMsk2[8];
 
-    // 圖層
     uniform sampler2D u_t0, u_t1, u_t2, u_t3, u_t4, u_t5, u_t6, u_t7;
     uniform sampler2D u_n0, u_n1, u_n2, u_n3, u_n4, u_n5, u_n6, u_n7;
+
     uniform vec4 u_lPrm[8], u_lTrn[8];
     uniform vec2 u_lFlp[8];
 
@@ -683,7 +683,6 @@
                     }
                 }
                 
-                // 【修復核心】：拔除錯誤的 && isFG 判斷，確保所有圖層（遠景與近景）皆納入倒影運算
                 if (isWater && u_waterMode == 0) {
                     vec2 rp = trUV(refUV, i);
                     if (rp.x >= 0.0 && rp.x <= 1.0 && rp.y >= 0.0 && rp.y <= 1.0) {
@@ -702,7 +701,6 @@
                 if (mistFG) { fgC = m.rgb * m.a + fgC * (1.0 - m.a); fgA = m.a + fgA * (1.0 - m.a); }
                 else { bgC = m.rgb * m.a + bgC * (1.0 - m.a); bgA = m.a + bgA * (1.0 - m.a); }
                 
-                // 【修復核心】：同上，拔除 && mistFG，確保雲霧永遠完整倒影
                 if (isWater && u_waterMode == 0) {
                     vec4 rm = evalMist(refUV, float(i) * 0.04); 
                     refC = rm.rgb * rm.a + refC * (1.0 - rm.a); refA = rm.a + refA * (1.0 - rm.a);
@@ -896,6 +894,7 @@
         canvasWrap.style.transform = `translate(${AppState.pan.x}px, ${AppState.pan.y}px) scale(${AppState.zoomScale})`;
         const zoomHud = document.getElementById('hud-zoom-val');
         if (zoomHud) zoomHud.textContent = Math.round(AppState.zoomScale * 100) + '%';
+        canvasWrap.style.setProperty('--gizmo-scale', 1 / AppState.zoomScale);
     }
 
     function updateBrushCursor(clientX, clientY, targetEl) {
@@ -921,7 +920,19 @@
     stageArea.addEventListener('wheel', e => {
         e.preventDefault();
         const delta = e.deltaY < 0 ? 1.1 : (e.deltaY > 0 ? 1 / 1.1 : 1);
-        AppState.zoomScale = Math.max(0.1, Math.min(10, AppState.zoomScale * delta));
+        const newZoom = Math.max(0.1, Math.min(10, AppState.zoomScale * delta));
+        
+        const rect = stageArea.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        
+        const dx = (e.clientX - cx - AppState.pan.x) / AppState.zoomScale;
+        const dy = (e.clientY - cy - AppState.pan.y) / AppState.zoomScale;
+        
+        AppState.pan.x = (e.clientX - cx) - dx * newZoom;
+        AppState.pan.y = (e.clientY - cy) - dy * newZoom;
+        AppState.zoomScale = newZoom;
+        
         updateCanvasTransform();
         updateBrushCursor(e.clientX, e.clientY, document.elementFromPoint(e.clientX, e.clientY));
     }, { passive: false });
@@ -1504,9 +1515,18 @@
     document.getElementById('wt-mode').addEventListener('change', e => {
         AppState.water.mode = parseInt(e.target.value, 10);
         triggerAutoSave();
+        syncWaterUI();
     });
 
-    ['wt-en', 'wt-col', 'wt-spc', 'wt-lvl', 'wt-sla', 'wt-off', 'wt-per', 'wt-op', 'wt-str', 'wt-spd', 'wt-z'].forEach(k => {
+    function syncWaterUI() {
+        const isTopDown = AppState.water.mode === 1;
+        const slantRow = document.getElementById('wt-sla').closest('.slider-row');
+        const offRow = document.getElementById('wt-off').closest('.slider-row');
+        if (slantRow) { slantRow.style.opacity = isTopDown ? '0.3' : '1'; document.getElementById('wt-sla').disabled = isTopDown; }
+        if (offRow) { offRow.style.opacity = isTopDown ? '0.3' : '1'; document.getElementById('wt-off').disabled = isTopDown; }
+    }
+
+    ['wt-en', 'wt-col', 'wt-spc', 'wt-z', 'wt-lvl', 'wt-sla', 'wt-off', 'wt-per', 'wt-op', 'wt-str', 'wt-spd'].forEach(k => {
         const el = document.getElementById(k);
         el.addEventListener('input', () => {
             if (k === 'wt-en') AppState.water.enabled = el.checked;
@@ -1638,6 +1658,7 @@
         document.getElementById('mst-hz').value = meta.mst.haze; document.getElementById('v-mst-hz').textContent = meta.mst.haze.toFixed(2);
 
         if (meta.wat) {
+            AppState.water = { ...AppState.water, ...meta.wat };
             document.getElementById('wt-en').checked = AppState.water.enabled;
             document.getElementById('wt-mode').value = AppState.water.mode || 0;
             document.getElementById('wt-col').value = AppState.water.color;
@@ -1651,6 +1672,7 @@
             document.getElementById('wt-op').value = AppState.water.opacity; document.getElementById('v-wt-op').textContent = AppState.water.opacity.toFixed(2);
             document.getElementById('wt-str').value = AppState.water.strength; document.getElementById('v-wt-str').textContent = AppState.water.strength.toFixed(2);
             document.getElementById('wt-spd').value = AppState.water.speed; document.getElementById('v-wt-spd').textContent = AppState.water.speed.toFixed(2);
+            syncWaterUI();
         }
 
         let off = 8 + jl;
@@ -1791,6 +1813,7 @@
             ctx.fillStyle = g; ctx.fillRect(0, 0, 720, 1080); ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(360, 540, 100, 0, Math.PI * 2); ctx.fill();
             AppState.layers.push(createLayer('L1', t('bgMagic'), c)); AppState.activeLayerId = 'L1';
         }
+        syncWaterUI();
         setCvs(AppState.canvasWidth, AppState.canvasHeight); updateToolUI(); renderUI(); loop();
     };
 })();
