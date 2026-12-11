@@ -1,36 +1,121 @@
-# 2D 多圖層動態氛圍打光工作坊 🎨✨
-> **2D Multi-Layer Atmospheric Lighting Studio**
+2D Atmospheric Lighting Studio PRO 🎨✨
 
-這是一個完全運行於瀏覽器本地端的 2D 動態光影合成工具。透過 WebGL 與客製化的 GLSL 著色器，它能自動分析 2D 透明 PNG 的邊緣與明暗，即時推算出立體法線貼圖（Normal Map），並為你的角色與場景打上極具空氣感的三維動態光影。
+繁體中文 (zh-TW)
 
-非常適合用來製作 **巨物景深海報**、**角色立繪氛圍展示**，或是快速驗證插畫的光影層次。
+2D 動態氛圍打光與繪圖工作坊 PRO 是一個完全運行於瀏覽器本地端的專業級 2D 動態光影與特效合成工具。透過 WebGL2 與自訂的 GLSL 著色器，它能自動為你的普通 2D 圖片推算 3D 立體法線，並加上極具空氣感的動態光影、層間雲霧與物理水面特效。
 
-## 🌟 核心功能 (Features)
+🌟 核心功能
 
-*   🧠 **自動立體法線推算：** 只要丟入普通的去背 PNG 圖檔，程式會自動分析 Alpha 邊緣與像素明暗，即時生成 3D 表面法線（支援一鍵預覽法線圖）。
-*   🥞 **動態多圖層架構 (支援至 8 層)：** 自由新增、刪除、拖曳排序圖層。支援遠景、中景、近景與多角色層的堆疊。
-*   💡 **三盞獨立遮罩氛圍燈：** 內建暖色主光、冷色輪廓逆光與純白頂光。每盞燈皆可自由在畫布上拖曳，並能**獨立勾選要照亮哪幾個特定圖層**。
-*   🌫️ **Z-Index 動態雲霧引擎：** 內建基於 FBM 碎形噪音的流動雲霧與「遠景大氣透視 (Depth Haze)」。你可以利用滑桿精確控制雲霧要穿插在哪兩個圖層之間，營造極致的巨物體積感。
-*   📐 **自訂高解析度匯出：** 支援自訂畫布長寬（如手機限動 9:16、A4 印刷等尺寸），一鍵輸出無 UI 遮擋的純淨 PNG 影像。
-*   🔒 **100% 隱私與離線運算：** 純前端架構，所有影像處理與渲染皆在你裝置的 GPU 本地完成，不上傳任何圖檔。
+🧠 自動立體法線推算：匯入普通去背 PNG，即時自動生成 3D 表面法線，支援高精細 (1024px/1600px) 法線精度。
 
-## 🚀 如何使用 (How to Use)
+🥞 多圖層與 Z 軸深度 (最多 8 層)：支援圖層堆疊、旋轉、鏡像翻轉與獨立 Z 軸深度調整。
 
-本專案無需任何安裝或後端環境，**點開即用**！
+💡 三盞獨立遮罩氛圍燈：自訂強度、顏色、Z 軸高度與照射半徑，可獨立指定照亮特定圖層（Masking）。
 
-1. 前往線上版網址： `[你的 GitHub Pages 網址將放在這裡]`
-2. 在左側面板點擊 **「匯入」**，上傳你畫好的去背 PNG（建議拆分背景、角色、前景）。
-3. 調整環境底光，定下畫面的冷暖基調。
-4. 開啟右側的光源，在畫面中央拖曳光點，體驗立體打光與邊緣輪廓光（Rim Light）的效果。
-5. 點擊右上角 **「輸出 PNG」**，儲存你的傑作！
+🌊 雙視角物理水波紋引擎：
 
-## 🛠️ 技術架構 (Tech Stack)
+🪞 倒影模式 (Side View)：帶有完美透視變形與波光的高級垂直鏡像倒影。
 
-*   **UI / 版面設計：** HTML5 + Tailwind CSS (透過 CDN，內建防禦性 CSS 避免載入失敗)
-*   **影像處理：** HTML5 Canvas 2D API (處理圖片解析與法線高度場域推算)
-*   **核心渲染：** 原生 WebGL2 + 自訂 GLSL Fragment Shader (處理多圖層混色、動態光源衰減計算、Phong 光照模型與 FBM 噪音生成)
+🦅 透射模式 (Top-Down)：專為俯視地圖設計，依照 Z 軸深度將底層淹沒於水面下產生折射，高層物件正常立於水面上。
 
-## 🤝 參與貢獻 (Contributing)
+🖌️ 雙模式動態筆刷引擎：內建「塊面 (Block)」與「描邊 (Liner)」筆刷，支援數位板與 Apple Pencil 原生感壓。畫出的筆畫能即時生成 3D 邊緣受光。
 
-歡迎提交 Issue 或 Pull Request！
-如果你覺得這個小工具有幫助到你的創作，歡迎給這個專案一顆 ⭐️ Star！
+🌫️ 層間流體雲霧：基於 FBM 雜訊的動態雲霧，可穿插於任意兩個圖層之間，營造巨物透視感。
+
+💾 本地專案存檔 (.giga)：免後端、免資料庫！進度自動暫存於瀏覽器 IndexedDB，並支援一鍵打包/讀取 .giga 專案檔。
+
+📐 8K 超高畫質輸出：支援匯出高達 8192 x 8192 px 的無 UI 乾淨去背 PNG。
+
+🔒 隱私與安全性
+
+純前端架構 (HTML + JS + WebGL2)，100% 離線運算，您的畫作與專案檔案永遠不會上傳至任何雲端伺服器。
+
+English (en)
+
+2D Atmospheric Lighting Studio PRO is a professional-grade, fully browser-based 2D dynamic lighting and compositing tool. Powered by WebGL2 and custom GLSL shaders, it automatically generates 3D normal maps from plain 2D images, allowing you to add highly atmospheric lighting, depth mist, and physically-based water effects.
+
+🌟 Key Features
+
+🧠 Auto 3D Normal Generation: Import plain transparent PNGs to instantly generate 3D surface normals. Supports high-detail precision (1024px/1600px).
+
+🥞 Multi-Layer & Z-Depth (Up to 8 Layers): Stack, rotate, flip, and assign physical Z-depth to your layers.
+
+💡 3 Masked Dynamic Lights: Fully customize intensity, color, Z-height, and radius. Assign specific lights to illuminate specific layers.
+
+🌊 Dual-Mode Water Ripple Engine:
+
+🪞 Reflection Mode (Side View): Physically-based vertical reflections with perspective distortion and specular highlights.
+
+🦅 Refraction Mode (Top-Down): Designed for isometric/top-down maps. Layers below the Water Z-Index are refracted and submerged, while layers above stand perfectly on top.
+
+🖌️ Pressure-Sensitive Brush Engine: Built-in "Block" and "Liner" brushes with native pressure support for drawing tablets and Apple Pencil. Drawn strokes instantly receive 3D edge lighting.
+
+🌫️ Z-Index Mist & Haze: FBM noise-based dynamic mist that can be interleaved between any two layers to create massive depth and scale.
+
+💾 Local Project Saving (.giga): No backend required! Auto-saves progress via IndexedDB and allows packing/unpacking entire projects into a single .giga binary file.
+
+📐 8K Ultra-HD Export: Export clean, UI-free transparent PNGs up to 8192 x 8192 px.
+
+🔒 Privacy & Security
+
+Pure front-end architecture. 100% offline rendering. Your artwork and project files are processed locally on your GPU and are never uploaded to any server.
+
+日本語 (ja)
+
+2D ダイナミックライティング＆ペイントスタジオ PRO は、ブラウザ上で完全にローカル動作するプロフェッショナル向けの 2D ライティング・合成ツールです。WebGL2 とカスタム GLSL シェーダーにより、通常の 2D 画像から自動的に 3D 法線（ノーマルマップ）を生成し、空気感のある動的な光と影、フォグ、そして物理ベースの水面エフェクトを追加できます。
+
+🌟 主な機能
+
+🧠 3D 法線の自動生成: 透過 PNG を読み込むだけで、即座に 3D 表面の凹凸を計算。高精細 (1024px/1600px) の法線精度にも対応。
+
+🥞 マルチレイヤーと Z 奥行き (最大 8 枚): レイヤーの順序、回転、反転、および物理的な Z 軸の深さを自由に調整可能。
+
+💡 3つのマスク対応ダイナミックライト: 強度、色、Z 高さ、照射半径を個別に設定。特定のレイヤーだけを照らすマスク機能も搭載。
+
+🌊 デュアル視点・水面リプルエンジン:
+
+🪞 反射モード (横視点): 遠近感の歪みと波光ハイライトを伴う、美しい垂直鏡面反射。
+
+🦅 屈折モード (俯瞰/見下ろし): クォータービューや俯瞰マップ向け。設定した Z 軸より下のレイヤーは水底として屈折し、上のレイヤーは水面上に正常に描画されます。
+
+🖌️ 筆圧対応ブラシエンジン: 「面塗り (Block)」と「線画 (Liner)」ブラシを搭載。ペンタブレットや Apple Pencil の筆圧にネイティブ対応し、描いた線に即座に 3D ライティングが適用されます。
+
+🌫️ Z 軸レイヤー間フォグ: FBM ノイズによる動的な雲霧。任意のレイヤー間に差し込むことで、巨大な空間の奥行きを演出。
+
+💾 ローカルプロジェクト保存 (.giga): サーバー不要！進捗はブラウザの IndexedDB に自動保存され、独自フォーマット .giga ファイルとして一括書き出し・読み込みが可能。
+
+📐 8K 超高画質出力: 最大 8192 x 8192 px の UI なし・背景透過 PNG のエクスポートに対応。
+
+🔒 プライバシーとセキュリティ
+
+完全なフロントエンド設計（HTML+JS+WebGL2）により、100% オフラインで処理されます。大切なイラストやプロジェクトファイルが外部サーバーに送信されることは一切ありません。
+
+한국어 (ko)
+
+2D 다이내믹 라이팅 및 페인팅 스튜디오 PRO는 브라우저에서 100% 로컬로 구동되는 전문가용 2D 라이팅 및 합성 툴입니다. WebGL2와 맞춤형 GLSL 셰이더를 통해 일반 2D 이미지에서 3D 노멀 맵을 자동으로 생성하며, 공기감 있는 동적 조명, 안개, 물리 기반 수면 효과를 추가할 수 있습니다.
+
+🌟 주요 기능
+
+🧠 3D 노멀 자동 생성: 투명 PNG를 불러오면 즉시 3D 표면 노멀 맵이 계산됩니다. 고정밀(1024px/1600px) 연산을 지원합니다.
+
+🥞 다중 레이어 및 Z 깊이 (최대 8개): 레이어 스태킹, 회전, 반전 및 물리적 Z축 깊이(원근감)를 자유롭게 설정할 수 있습니다.
+
+💡 3개의 마스크 지원 동적 조명: 조명의 강도, 색상, Z축 높이, 반경을 조정하고, 특정 레이어만 비추도록 조명 마스크를 설정할 수 있습니다.
+
+🌊 듀얼 시점 수면 물결 엔진:
+
+🪞 반사 모드 (측면): 원근감 왜곡과 하이라이트가 적용된 완벽한 물리 기반 수직 거울 반사.
+
+🦅 굴절 모드 (부감/탑다운): 쿼터뷰 및 탑다운 맵 전용. 설정한 Z축 아래의 레이어는 물에 잠겨 굴절되고, 위쪽 레이어는 물 위에 정상적으로 렌더링됩니다.
+
+🖌️ 필압 지원 브러시 엔진: '면채색(Block)' 및 '외곽선(Liner)' 브러시 내장. 타블렛 및 Apple Pencil의 필압을 네이티브로 지원하며, 그려진 브러시 획에 즉시 3D 광원이 적용됩니다.
+
+🌫️ 레이어 간 운무 (Mist): FBM 노이즈 기반의 동적 안개. 두 레이어 사이에 삽입하여 거대한 스케일의 원근감을 연출할 수 있습니다.
+
+💾 로컬 프로젝트 저장 (.giga): 백엔드 서버가 필요 없습니다! 작업 내역은 브라우저의 IndexedDB에 자동 임시 저장되며, .giga 단일 파일로 전체 프로젝트를 내보내거나 불러올 수 있습니다.
+
+📐 8K 초고해상도 출력: 최대 8192 x 8192 px 해상도의 깔끔한 투명 PNG 렌더링을 지원합니다.
+
+🔒 개인정보 보호 및 보안
+
+순수 프론트엔드 아키텍처로 구현되어 100% 오프라인 렌더링을 수행합니다. 사용자의 일러스트 작업물과 프로젝트 파일은 어떠한 클라우드 서버로도 업로드되지 않아 절대적으로 안전합니다.
