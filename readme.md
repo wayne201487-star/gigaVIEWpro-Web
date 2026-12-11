@@ -44,6 +44,28 @@
 
 純前端架構 (HTML + JS + WebGL2)，100% 離線運算，您的畫作與專案檔案永遠不會上傳至任何雲端伺服器。
 
+🛠️ 常見問題與無法使用排查
+
+如果您在開啟或操作時遇到「畫面異常、無法匯入圖片或畫筆沒反應」等狀況，請參考以下常見原因排查：
+
+📱 手機版面擠壓（看不到畫布）：Pro 專業版採用左右雙工具欄設計（合計寬度約 390px），在窄螢幕手機直向模式下可能會將中央畫布擠壓至不可見。建議使用 電腦、平板 操作，或將手機 橫向旋轉 並開啟瀏覽器的「電腦版網站」模式。
+
+🌐 社群 App 內建瀏覽器限制：若直接從 Threads、Instagram、LINE、X 或 Facebook 內建瀏覽器點開網頁，系統常會封鎖「匯入圖片」與「下載輸出檔案」功能。請點擊右上角選單，選擇 「在瀏覽器中開啟（Chrome / Safari / Edge）」。
+
+📂 離線開啟或網路環境限制：介面排版依賴外部 CSS 樣式庫，若在完全斷網環境下開啟，或使用 iOS「檔案」App 的快速預覽（會停用 JavaScript），版面與按鈕將會失效。請確保網路連線正常，並透過標準瀏覽器開啟。
+
+🖥️ 瀏覽器未開啟硬體加速（WebGL2）：本工具依賴顯示卡硬體加速（WebGL2）。若畫面全黑或跳出不支援提示，請至瀏覽器設定中開啟 「使用圖形硬體加速」，或更新您的系統與瀏覽器版本。
+
+🖼️ 匯入圖片過大導致閃退（記憶體不足）：在記憶體較小的裝置上同時匯入多張超大解析度原圖（如 6000px ~ 8000px），可能導致顯示卡記憶體溢出而黑屏。建議將單張圖層控制在 4096px 以內。
+
+🖌️ 操作規則與常見誤解：
+
+畫筆畫不出來：筆刷僅能繪製在「該圖層圖片本身的像素邊界」內，若匯入的去背小圖尺寸遠小於畫布，超出圖片邊框的區域將無法落筆；此外請確認該圖層未被上鎖（🔒）或隱藏（🚫）。
+
+光點或畫面拖不動：切換至筆刷（B）或橡皮擦（E）時，系統會自動開啟「鎖定畫布」以防作畫晃動；按 V 切回視角模式即可恢復拖曳。
+
+沒有 3D 立體打光效果：3D 法線推算依賴圖片的 Alpha 透明通道，若匯入未去背的實心底色圖片（如白底 JPG），光影只會出現在圖片最外圈的四方形邊框上。
+
 English (en)
 
 2D Atmospheric Lighting Studio PRO is a professional-grade, fully browser-based 2D dynamic lighting and compositing tool. Powered by WebGL2 and custom GLSL shaders, it automatically generates 3D normal maps from plain 2D images, allowing you to add highly atmospheric lighting, depth mist, and physically-based water effects.
@@ -87,6 +109,28 @@ Tool Shortcuts: V (Move/Lights), B (Brush), E (Eraser)
 🔒 Privacy & Security
 
 Pure front-end architecture. 100% offline rendering. Your artwork and project files are processed locally on your GPU and are never uploaded to any server.
+
+🛠️ Troubleshooting & FAQ
+
+If you experience layout issues, unresponsive tools, or trouble importing/exporting files, please check the following common causes:
+
+📱 Narrow Mobile Screen (Canvas Squeezed): The PRO interface uses fixed dual sidebars (~390px combined width), which may squeeze the center canvas out of view on narrow phones in portrait mode. Please use a Desktop or Tablet, or rotate your phone to Landscape and enable "Desktop Site" in your browser.
+
+🌐 In-App Browser Restrictions: Opening the link directly inside Threads, Instagram, LINE, X, or Facebook in-app browsers often blocks file uploads and PNG/.giga downloads. Tap the menu icon and select "Open in External Browser (Chrome / Safari / Edge)".
+
+📂 Offline Quick-Look / Network Blocks: Layout styling relies on an external CSS CDN, and system file viewers (such as iOS Files Quick Look) disable JavaScript execution. Ensure an active internet connection and open the file directly in a standard web browser.
+
+🖥️ Hardware Acceleration / WebGL2 Disabled: This engine requires WebGL2 GPU acceleration. If the canvas stays black or shows a compatibility error, enable "Use graphics acceleration when available" in your browser settings and update your browser.
+
+🖼️ Out of Memory (OOM) from Oversized Images: Importing multiple uncompressed ultra-high-res images (6000px–8000px) on low-RAM devices can cause a WebGL context loss (black screen). Try keeping individual layer dimensions at or below 4096px.
+
+🖌️ Operational Rules & Common Misconceptions:
+
+Brush Not Drawing: Strokes are clipped to the imported image's own pixel bounding box. If a small transparent PNG is placed on a large canvas, you cannot paint outside its original borders. Also check that the layer is not locked (🔒) or hidden (🚫).
+
+Cannot Move Lights or Pan Canvas: Selecting the Brush (B) or Eraser (E) automatically locks the canvas (🔒) to prevent accidental movement while drawing. Press V to switch back to Move mode.
+
+No 3D Edge Lighting: Auto-normal generation relies on the image's Alpha transparency channel. Importing opaque images (like flat JPGs) will only generate 3D normals along the outer rectangular border.
 
 日本語 (ja)
 
@@ -132,6 +176,28 @@ Pure front-end architecture. 100% offline rendering. Your artwork and project fi
 
 完全なフロントエンド設計（HTML+JS+WebGL2）により、100% オフラインで処理されます。大切なイラストやプロジェクトファイルが外部サーバーに送信されることは一切ありません。
 
+🛠️ トラブルシューティング（うまく動作しない場合）
+
+画面崩れ、画像の読み込み不可、ブラシが反応しないなどの問題が発生した場合は、以下の点をご確認ください：
+
+📱 スマホ縦画面での表示崩れ（キャンバスが見えない）：PRO版は左右に固定幅のツールバー（合計約 390px）を配置しているため、幅の狭いスマホの縦画面では中央のキャンバスが押し潰されて見えなくなることがあります。PC・タブレットでのご利用、またはスマホを 横画面 にしてブラウザの「PC版サイト」を有効にしてお試しください。
+
+🌐 SNSアプリ内ブラウザの制限：Threads、Instagram、LINE、X、Facebook などのアプリ内ブラウザから直接開くと、画像インポートや PNG / .giga の保存がブロックされる場合があります。メニューから 「ブラウザで開く（Chrome / Safari / Edge）」 を選択してください。
+
+📂 オフライン環境やファイルプレビューでの起動：UIのレイアウトには外部CSSを使用しており、また iOS「ファイル」アプリのクイックルック等では JavaScript が制限されます。インターネットに接続した状態で、標準のWebブラウザから直接開いてください。
+
+🖥️ ハードウェアアクセラレーション無効（WebGL2非対応）：本ツールは GPU の WebGL2 を使用します。画面が真っ黒になる場合は、ブラウザ設定で 「グラフィックアクセラレーションを使用する」 をオンにし、ブラウザを最新版に更新してください。
+
+🖼️ 超高解像度画像の読み込みによるメモリ不足：メモリ容量の少ない端末で複数の巨大画像（6000px〜8000px）を同時に読み込むと、GPUメモリ不足で画面が暗転することがあります。1レイヤーあたり 4096px 以下に抑えることを推奨します。
+
+🖌️ 操作仕様に関するよくある誤解：
+
+ブラシで描けない：ブラシは「そのレイヤー画像の元のピクセル範囲内」にのみ描画されます。キャンバスより小さい透過PNGの場合、画像の外枠を超えた余白には描画できません。また、レイヤーがロック（🔒）や非表示（🚫）になっていないかご確認ください。
+
+光源やキャンバスが動かせない：ブラシ（B）や消しゴム（E）を選択中は、描画時の誤操作を防ぐためキャンバスが自動ロック（🔒）されます。V キーで移動モードに戻すと操作可能になります。
+
+3Dライティングが効かない：法線マップの自動生成は画像の 透過情報（アルファチャンネル） を基準に計算されます。背景が透過されていない画像（白背景のJPGなど）では、画像の外周フレームにしか立体光が当たりません。
+
 한국어 (ko)
 
 2D 다이내믹 라이팅 및 페인팅 스튜디오 PRO는 브라우저에서 100% 로컬로 구동되는 전문가용 2D 라이팅 및 합성 툴입니다. WebGL2와 맞춤형 GLSL 셰이더를 통해 일반 2D 이미지에서 3D 노멀 맵을 자동으로 생성하며, 공기감 있는 동적 조명, 안개, 물리 기반 수면 효과를 추가할 수 있습니다.
@@ -175,3 +241,25 @@ Pure front-end architecture. 100% offline rendering. Your artwork and project fi
 🔒 개인정보 보호 및 보안
 
 순수 프론트엔드 아키텍처로 구현되어 100% 오프라인 렌더링을 수행합니다. 사용자의 일러스트 작업물과 프로젝트 파일은 어떠한 클라우드 서버로도 업로드되지 않아 절대적으로 안전합니다.
+
+🛠️ 문제 해결 및 자주 묻는 질문 (Troubleshooting)
+
+화면이 깨지거나 이미지 불러오기, 브러시 작동이 안 될 경우 아래의 원인을 확인해 주세요:
+
+📱 모바일 세로 화면 찌그러짐 (캔버스가 안 보임): PRO 버전은 좌우 고정 폭 툴바(합계 약 390px)를 사용하므로, 화면이 좁은 스마트폰 세로 모드에서는 중앙 캔버스가 눌려 보이지 않을 수 있습니다. PC 또는 태블릿 사용을 권장하며, 모바일에서는 가로 모드로 회전 후 브라우저의 '데스크톱 사이트' 모드를 켜 주세요.
+
+🌐 SNS 인앱 브라우저 제한: Threads, Instagram, LINE, X, Facebook 등의 앱 내 브라우저에서 바로 열면 파일 업로드 및 PNG / .giga 다운로드가 차단될 수 있습니다. 우측 상단 메뉴를 눌러 '기본 브라우저로 열기 (Chrome / Safari / Edge)'를 선택해 주세요.
+
+📂 오프라인 실행 및 파일 미리보기 제한: 레이아웃 스타일은 외부 CSS를 사용하며, iOS '파일' 앱의 빠른 보기 등에서는 JavaScript 실행이 차단됩니다. 인터넷이 연결된 상태에서 일반 웹 브라우저로 직접 실행해 주세요.
+
+🖥️ 하드웨어 가속 비활성화 (WebGL2 미지원): 본 툴은 GPU 기반 WebGL2를 사용합니다. 화면이 검게 나오거나 오류 메시지가 뜨면 브라우저 설정에서 '하드웨어 가속 사용'을 켜고 최신 버전으로 업데이트해 주세요.
+
+🖼️ 초대형 이미지로 인한 메모리 부족 (OOM): 메모리가 적은 기기에서 초고해상도 원본 이미지(6000px~8000px) 여러 장을 동시에 불러오면 GPU 메모리 초과로 화면이 검게 변할 수 있습니다. 레이어당 4096px 이하의 이미지를 권장합니다.
+
+🖌️ 작동 규칙 및 흔한 오해:
+
+브러시가 그려지지 않음: 브러시는 '해당 레이어 이미지 자체의 픽셀 영역' 내부에만 그려집니다. 캔버스보다 작은 투명 PNG를 불러온 경우 이미지 테두리 바깥의 빈 공간에는 그려지지 않습니다. 또한 레이어가 잠금(🔒) 또는 숨김(🚫) 상태인지 확인해 주세요.
+
+조명이나 캔버스가 움직이지 않음: 브러시(B)나 지우개(E)를 선택하면 작업 중 흔들림을 방지하기 위해 캔버스가 자동으로 잠깁니다(🔒). V 키를 눌러 이동 모드로 전환하면 다시 움직일 수 있습니다.
+
+3D 입체 조명 효과가 나타나지 않음: 3D 노멀 맵 자동 생성은 이미지의 알파(투명) 채널을 기준으로 작동합니다. 배경이 제거되지 않은 불투명 이미지(흰 배경 JPG 등)를 불러오면 이미지 외곽 사각형 테두리에만 빛이 맺히게 됩니다.
